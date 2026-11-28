@@ -8,11 +8,11 @@
 
   <title>ELITE CPM GARAGE | Premium Car Store</title>
 
-  <meta name="theme-color" content="#05050a">
+  <meta name="theme-color" content="#080812">
 
-  <link rel="stylesheet" href="style.css?v=17">
+  <link rel="stylesheet" href="style.css?v=18">
 
-  <!-- LATEST ARRIVALS SLIDER DESIGN -->
+  <!-- LATEST ARRIVALS + FLOATING CART DESIGN -->
   <style>
     #latestArrivals {
       padding: 30px 5%;
@@ -106,6 +106,54 @@
       }
     }
 
+    /* FLOATING CART BUTTON */
+    #floatingCart {
+      position: fixed;
+      right: 22px;
+      bottom: 25px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid #ff35b8;
+      background: #10101e;
+      color: #ffffff;
+      font-size: 27px;
+      cursor: pointer;
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 12px #168cff,
+        0 0 22px #ff35b8;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #floatingCart:hover {
+      transform: scale(1.08);
+      box-shadow:
+        0 0 18px #168cff,
+        0 0 28px #ff35b8;
+    }
+
+    #floatingCartCount {
+      position: absolute;
+      top: -7px;
+      right: -7px;
+      min-width: 23px;
+      height: 23px;
+      padding: 0 4px;
+      border-radius: 50%;
+      background: #ff35b8;
+      color: white;
+      font-size: 12px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #080812;
+    }
+
     @media(max-width: 600px) {
       #latestArrivals {
         padding: 25px 12px;
@@ -122,6 +170,13 @@
 
       .latest-track {
         animation-duration: 35s;
+      }
+
+      #floatingCart {
+        width: 56px;
+        height: 56px;
+        right: 16px;
+        bottom: 18px;
       }
     }
   </style>
@@ -304,11 +359,23 @@
   </footer>
 
 
+  <!-- FLOATING CART BUTTON -->
+  <button
+    id="floatingCart"
+    onclick="showCart()"
+    aria-label="Open shopping cart"
+    title="My Shopping Cart"
+  >
+    🛒
+    <span id="floatingCartCount">0</span>
+  </button>
+
+
   <!-- SUPABASE LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- MAIN JAVASCRIPT -->
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=18"></script>
 
 
   <!-- LATEST ARRIVALS JAVASCRIPT -->
@@ -332,7 +399,6 @@
 
       if (!track) return;
 
-      // Use the existing cars loaded by app.js
       const cars = typeof allCars !== "undefined"
         ? allCars
         : (window.allCars || []);
@@ -341,12 +407,10 @@
         return;
       }
 
-      // Newest cars first
       const sortedCars = [...cars].sort((a, b) => {
         return new Date(b.created_at || 0) - new Date(a.created_at || 0);
       });
 
-      // Detect changes in the car collection
       const signature = sortedCars.map(car =>
         `${car.id}-${car.name}-${car.image_url}`
       ).join("|");
@@ -384,7 +448,6 @@
 
       }).join("");
 
-      // Duplicate cards for continuous scrolling
       track.innerHTML = `
         <div class="latest-track">
           ${cards}
@@ -394,7 +457,6 @@
 
     }
 
-    // Check when app.js finishes loading cars
     updateLatestCars();
 
     setInterval(updateLatestCars, 1000);
