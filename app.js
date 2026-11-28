@@ -7,7 +7,6 @@ const SUPABASE_URL = "https://mokjbshrwitinabzudrt.supabase.co";
 
 const SUPABASE_KEY = "sb_publishable_EBjXonUcfYLRLQQNw1bV0A_kPaSJ0KN";
 
-// Initialize Supabase only once
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
@@ -22,34 +21,35 @@ let allCars = [];
 let currentCategory = "All";
 
 async function loadCars() {
+  const carList = document.getElementById("carList");
 
-  const { data, error } = await supabaseClient
-    .from("cars")
-    .select("*")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false });
+  try {
+    const { data, error } = await supabaseClient
+      .from("cars")
+      .select("*")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
 
-  if (error) {
+    if (error) throw error;
+
+    allCars = data || [];
+
+    allCars.sort((a, b) =>
+      new Date(b.created_at) - new Date(a.created_at)
+    );
+
+    if (typeof updateLatestCars === "function") {
+      updateLatestCars();
+    }
+
+    searchCars();
+
+  } catch (error) {
     console.error("Loading cars failed:", error);
-    return;
+    if (carList) carList.textContent = "Unable to load cars.";
   }
-
-  allCars = data || [];
-
-  // Sort newest cars first
-  allCars.sort((a, b) => {
-    return new Date(b.created_at) - new Date(a.created_at);
-  });
-
-  // Update the Latest Arrivals slider
-  if (typeof updateLatestCars === "function") {
-    updateLatestCars();
-  }
-
-  searchCars();
 }
-
 
 function filterCars(category) {
   currentCategory = category;
@@ -62,7 +62,6 @@ function filterCars(category) {
 // =====================================
 
 function openCarDetails(car) {
-
   if (!car || !car.id) {
     alert("Car details unavailable.");
     return;
@@ -70,6 +69,7 @@ function openCarDetails(car) {
 
   const url = new URL("view-car-details.html", window.location.href);
   url.searchParams.set("id", String(car.id));
+
   window.open(url.href, "_blank", "noopener");
 }
 
@@ -79,7 +79,6 @@ function openCarDetails(car) {
 // =====================================
 
 function searchCars() {
-
   const carList = document.getElementById("carList");
   const searchInput = document.getElementById("carSearch");
 
@@ -92,7 +91,6 @@ function searchCars() {
   carList.innerHTML = "";
 
   const filteredCars = allCars.filter(car => {
-
     const matchesCategory =
       currentCategory === "All" ||
       (car.category || "Trending Cars") === currentCategory;
@@ -101,7 +99,6 @@ function searchCars() {
       (car.name || "").toLowerCase().includes(searchText);
 
     return matchesCategory && matchesSearch;
-
   });
 
   if (filteredCars.length === 0) {
@@ -110,54 +107,43 @@ function searchCars() {
   }
 
   filteredCars.forEach((car, index) => {
-
     const card = document.createElement("div");
     card.className = "car-card";
 
     const image = document.createElement("img");
-
     image.src = car.image_url;
-    image.alt = car.name;
+    image.alt = car.name || "Car";
     image.loading = "lazy";
     image.style.cursor = "pointer";
     image.onclick = () => openCarDetails(car);
 
     if (index === 0 && currentCategory === "All" && !searchText) {
-
       const newBadge = document.createElement("span");
-
       newBadge.textContent = "NEW ARRIVAL";
       newBadge.className = "new-arrival-badge";
-
       card.appendChild(newBadge);
     }
 
     const name = document.createElement("h3");
-
     name.textContent = car.name;
     name.style.cursor = "pointer";
     name.onclick = () => openCarDetails(car);
 
     const oldPrice = document.createElement("p");
-
     oldPrice.textContent = "PKR " + car.original_price;
     oldPrice.style.textDecoration = "line-through";
 
     const price = document.createElement("h3");
-
     price.textContent = "PKR " + car.price;
 
     const description = document.createElement("p");
-
     description.textContent = car.description || "";
 
     const detailsButton = document.createElement("button");
-
     detailsButton.textContent = "VIEW DETAILS";
     detailsButton.onclick = () => openCarDetails(car);
 
     const button = document.createElement("button");
-
     button.textContent = "ADD TO CART";
     button.onclick = () => addToCart(car);
 
@@ -172,7 +158,6 @@ function searchCars() {
     );
 
     carList.appendChild(card);
-
   });
 }
 
@@ -184,7 +169,6 @@ function searchCars() {
 let allAccounts = [];
 
 async function loadAccounts() {
-
   const accountList = document.getElementById("accountList");
 
   if (!accountList) return;
@@ -192,7 +176,6 @@ async function loadAccounts() {
   accountList.textContent = "Loading CPM accounts...";
 
   try {
-
     const { data, error } = await supabaseClient
       .from("accounts")
       .select("id, name, price, description, video_url, created_at")
@@ -202,22 +185,17 @@ async function loadAccounts() {
     if (error) throw error;
 
     allAccounts = data || [];
-
     searchAccounts();
 
   } catch (error) {
-
     console.error("Loading accounts failed:", error);
-
     accountList.textContent =
       "Unable to load accounts. Please try again later.";
-
   }
 }
 
 
 function searchAccounts() {
-
   const accountList = document.getElementById("accountList");
   const searchInput = document.getElementById("accountSearch");
 
@@ -230,27 +208,21 @@ function searchAccounts() {
   accountList.innerHTML = "";
 
   const filteredAccounts = allAccounts.filter(account => {
-
     const name = (account.name || "").toLowerCase();
-
     const description = (account.description || "").toLowerCase();
 
     return (
       name.includes(searchText) ||
       description.includes(searchText)
     );
-
   });
 
   if (filteredAccounts.length === 0) {
-
     accountList.textContent = "No CPM accounts available.";
     return;
-
   }
 
   filteredAccounts.forEach(account => {
-
     const card = document.createElement("div");
     card.className = "account-card";
 
@@ -266,33 +238,35 @@ function searchAccounts() {
     card.append(name, price, description);
 
     if (account.video_url) {
-
       const video = document.createElement("video");
 
       video.className = "account-video";
       video.controls = true;
       video.playsInline = true;
       video.preload = "metadata";
-video.muted = true;
-video.playsInline = true;
+      video.muted = true;
       video.src = account.video_url;
 
       card.appendChild(video);
 
     } else {
-
       const noVideo = document.createElement("p");
-
       noVideo.textContent = "Video not available.";
-
       card.appendChild(noVideo);
-
     }
 
+    // ACCOUNT ADD TO CART BUTTON
+    const addButton = document.createElement("button");
+
+    addButton.textContent = "ADD TO CART";
+    addButton.onclick = () => addAccountToCart(account);
+
+    card.appendChild(addButton);
+
+    // ACCOUNT ORDER BUTTON
     const orderButton = document.createElement("button");
 
     orderButton.textContent = "ORDER ACCOUNT";
-
     orderButton.onclick = () => {
       orderAccountOnWhatsApp(account.name, account.price);
     };
@@ -300,7 +274,6 @@ video.playsInline = true;
     card.appendChild(orderButton);
 
     accountList.appendChild(card);
-
   });
 }
 
@@ -310,7 +283,6 @@ video.playsInline = true;
 // =====================================
 
 function orderAccountOnWhatsApp(accountName, accountPrice) {
-
   const phone = "923196603839";
 
   const message =
@@ -325,7 +297,6 @@ function orderAccountOnWhatsApp(accountName, accountPrice) {
     "?text=" + encodeURIComponent(message),
     "_blank"
   );
-
 }
 
 
@@ -334,7 +305,6 @@ function orderAccountOnWhatsApp(accountName, accountPrice) {
 // =====================================
 
 function orderOnWhatsApp(carName, carPrice) {
-
   const phone = "923196603839";
 
   const message = `Hello ELITE CPM GARAGE!
@@ -348,7 +318,6 @@ Please send me your account details.`;
     `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
     "_blank"
   );
-
 }
 
 
@@ -359,7 +328,6 @@ Please send me your account details.`;
 let cart = [];
 
 try {
-
   cart = JSON.parse(
     localStorage.getItem("eliteCart") || "[]"
   );
@@ -367,51 +335,81 @@ try {
   if (!Array.isArray(cart)) cart = [];
 
 } catch (error) {
-
   cart = [];
-
 }
 
 
 function saveCart() {
-
   localStorage.setItem(
     "eliteCart",
     JSON.stringify(cart)
   );
-
 }
 
 
-function addToCart(car) {
+// =====================================
+// ADD CAR TO CART
+// =====================================
 
-  const existing = cart.find(
-    item => String(item.id) === String(car.id)
+function addToCart(car) {
+  const existing = cart.find(item =>
+    String(item.id) === String(car.id) &&
+    (item.type || "car") === "car"
   );
 
   if (existing) {
-
     existing.quantity = (existing.quantity || 1) + 1;
 
   } else {
-
     cart.push({
       ...car,
+      type: "car",
       quantity: 1
     });
-
   }
 
   saveCart();
   updateCart();
 
   alert("Car added to cart!");
-
 }
 
 
-function showCart() {
+// =====================================
+// ADD ACCOUNT TO CART
+// =====================================
 
+function addAccountToCart(account) {
+  const existing = cart.find(item =>
+    String(item.id) === String(account.id) &&
+    item.type === "account"
+  );
+
+  if (existing) {
+    existing.quantity = (existing.quantity || 1) + 1;
+
+  } else {
+    cart.push({
+      id: account.id,
+      name: account.name || "CPM Account",
+      price: account.price,
+      type: "account",
+      quantity: 1
+    });
+  }
+
+  saveCart();
+  updateCart();
+
+  alert("CPM Account added to cart!");
+}
+
+
+// =====================================
+// SHOW CART
+// =====================================
+
+function showCart() {
   const box = document.getElementById("cartBox");
 
   if (!box) return;
@@ -420,7 +418,6 @@ function showCart() {
     box.style.display === "none" ? "block" : "none";
 
   updateCart();
-
 }
 
 
@@ -429,58 +426,51 @@ function showCart() {
 // =====================================
 
 function updateCart() {
-
   const count = document.getElementById("cartCount");
-
   const items = document.getElementById("cartItems");
-
   const totalElement = document.getElementById("cartTotal");
 
   if (!count || !items || !totalElement) return;
 
   count.textContent = cart.reduce(
-    (sum, car) => sum + (car.quantity || 1),
+    (sum, item) => sum + (item.quantity || 1),
     0
   );
 
   const total = cart.reduce(
-    (sum, car) =>
-      sum + Number(car.price) * (car.quantity || 1),
+    (sum, item) =>
+      sum + Number(item.price) * (item.quantity || 1),
     0
   );
 
   items.innerHTML = "";
 
-  cart.forEach((car, index) => {
+  cart.forEach((item, index) => {
+    const row = document.createElement("p");
 
-    const item = document.createElement("p");
+    const typeLabel =
+      item.type === "account" ? "Account" : "Car";
 
-    item.textContent =
-      car.name + " x" + (car.quantity || 1) +
+    row.textContent =
+      "[" + typeLabel + "] " +
+      item.name + " x" + (item.quantity || 1) +
       " - PKR " +
-      Number(car.price) * (car.quantity || 1);
+      Number(item.price) * (item.quantity || 1);
 
     const remove = document.createElement("button");
-
     remove.textContent = "Remove";
 
     remove.onclick = () => {
-
       cart.splice(index, 1);
-
       saveCart();
       updateCart();
-
     };
 
-    item.appendChild(remove);
-
-    items.appendChild(item);
-
+    row.appendChild(remove);
+    items.appendChild(row);
   });
 
   totalElement.textContent = total;
-
 }
 
 
@@ -489,38 +479,39 @@ function updateCart() {
 // =====================================
 
 function checkoutCart() {
-
   if (cart.length === 0) {
-
     alert("Your cart is empty!");
     return;
-
   }
 
-  const order = cart.map(car =>
+  const order = cart.map(item => {
+    const typeLabel =
+      item.type === "account" ? "CPM Account" : "Car";
 
-    car.name + " x" + (car.quantity || 1) +
-    " - PKR " +
-    Number(car.price) * (car.quantity || 1)
-
-  ).join("\n");
+    return (
+      typeLabel + ": " + item.name +
+      " x" + (item.quantity || 1) +
+      " - PKR " +
+      Number(item.price) * (item.quantity || 1)
+    );
+  }).join("\n");
 
   const total = cart.reduce(
-    (sum, car) =>
-      sum + Number(car.price) * (car.quantity || 1),
+    (sum, item) =>
+      sum + Number(item.price) * (item.quantity || 1),
     0
   );
 
   const message =
     "Hello ELITE CPM GARAGE!\n\nMy order:\n" +
-    order + "\n\nTotal: PKR " + total;
+    order +
+    "\n\nTotal: PKR " + total;
 
   window.open(
     "https://wa.me/923196603839?text=" +
     encodeURIComponent(message),
     "_blank"
   );
-
 }
 
 
@@ -529,12 +520,9 @@ function checkoutCart() {
 // =====================================
 
 function chooseOrderMethod() {
-
   if (cart.length === 0) {
-
     alert("Your cart is empty!");
     return;
-
   }
 
   const popup = document.createElement("div");
@@ -550,7 +538,6 @@ function chooseOrderMethod() {
   `;
 
   popup.innerHTML = `
-
     <div style="
       background: #191919;
       padding: 25px;
@@ -600,36 +587,27 @@ function chooseOrderMethod() {
       ">CANCEL</button>
 
     </div>
-
   `;
 
   document.body.appendChild(popup);
 
   popup.querySelector("#zbWhatsApp").onclick = function() {
-
     popup.remove();
-
     checkoutCart();
-
   };
 
   popup.querySelector("#zbTikTok").onclick = function() {
-
     popup.remove();
 
     window.open(
       "https://www.tiktok.com/@elitecpmgarage",
       "_blank"
     );
-
   };
 
   popup.querySelector("#closeOrderPopup").onclick = function() {
-
     popup.remove();
-
   };
-
 }
 
 
@@ -638,11 +616,7 @@ function chooseOrderMethod() {
 // =====================================
 
 document.addEventListener("DOMContentLoaded", () => {
-
   loadCars();
-
   loadAccounts();
-
   updateCart();
-
 });
