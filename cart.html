@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Cart | ELITE CPM GARAGE</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 22px;
+      background: #080812;
+      color: #f5f8ff;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+    }
+
+    h1 { color: #55b5ff; }
+
+    .cart-item {
+      background: #151527;
+      border: 1px solid #263c70;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 15px 0;
+    }
+
+    .cart-item h3 { color: #55b5ff; }
+
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: #168cff;
+      cursor: pointer;
+      margin: 5px;
+      font-weight: bold;
+    }
+
+    .remove {
+      background: #ff35b8;
+    }
+
+    .total {
+      color: #55b5ff;
+      font-size: 23px;
+      font-weight: bold;
+      margin: 25px 0;
+    }
+
+    .empty {
+      padding: 25px;
+      background: #151527;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>ELITE CPM GARAGE</h1>
+    <h2>MY SHOPPING CART 🛒</h2>
+
+    <div id="cartItems"></div>
+
+    <div class="total">
+      Total: PKR <span id="cartTotal">0</span>
+    </div>
+
+    <button onclick="checkout()">PROCEED TO CHECKOUT</button>
+    <button onclick="window.close()">CONTINUE SHOPPING</button>
+  </div>
+
+  <script>
+    function getCart() {
+      try {
+        const data = JSON.parse(localStorage.getItem("eliteCart") || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function escapeHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function renderCart() {
+      const cart = getCart();
+      const container = document.getElementById("cartItems");
+
+      let total = 0;
+      container.innerHTML = "";
+
+      if (!cart.length) {
+        container.innerHTML = '<div class="empty">Your cart is empty.</div>';
+      }
+
+      cart.forEach((item, index) => {
+        const quantity = Number(item.quantity) || 1;
+        const price = Number(item.price) || 0;
+        const subtotal = quantity * price;
+        total += subtotal;
+
+        const card = document.createElement("div");
+        card.className = "cart-item";
+
+        card.innerHTML = `
+          <h3>${escapeHTML(item.name)}</h3>
+          <p>Type: ${item.type === "account" ? "CPM Account" : "Car"}</p>
+          <p>Quantity: ${quantity}</p>
+          <p>Unit price: PKR ${price}</p>
+          <p>Subtotal: PKR ${subtotal}</p>
+          <button class="remove" onclick="removeItem(${index})">REMOVE</button>
+        `;
+
+        container.appendChild(card);
+      });
+
+      document.getElementById("cartTotal").textContent = total;
+    }
+
+    function removeItem(index) {
+      const cart = getCart();
+      cart.splice(index, 1);
+      localStorage.setItem("eliteCart", JSON.stringify(cart));
+      renderCart();
+    }
+
+    function checkout() {
+      const cart = getCart();
+
+      if (!cart.length) {
+        alert("Your cart is empty!");
+        return;
+      }
+
+      const order = cart.map(item => {
+        const quantity = Number(item.quantity) || 1;
+        const price = Number(item.price) || 0;
+        const type = item.type === "account" ? "CPM Account" : "Car";
+
+        return `${type}: ${item.name} x${quantity} - PKR ${price * quantity}`;
+      }).join("\n");
+
+      const total = cart.reduce(
+        (sum, item) =>
+          sum + (Number(item.price) || 0) *
+          (Number(item.quantity) || 1),
+        0
+      );
+
+      const message =
+        "Hello ELITE CPM GARAGE!\n\nMy order:\n" +
+        order + "\n\nTotal: PKR " + total;
+
+      window.open(
+        "https://wa.me/923196603839?text=" +
+        encodeURIComponent(message),
+        "_blank"
+      );
+    }
+
+    window.addEventListener("storage", event => {
+      if (event.key === "eliteCart") renderCart();
+    });
+
+    renderCart();
+  </script>
+</body>
+</html>
