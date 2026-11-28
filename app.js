@@ -1,3 +1,4 @@
+
 // =====================================
 // SUPABASE CONFIGURATION
 // =====================================
@@ -36,9 +37,15 @@ async function loadCars() {
 
   allCars = data || [];
 
+  // Sort newest cars first
   allCars.sort((a, b) => {
     return new Date(b.created_at) - new Date(a.created_at);
   });
+
+  // Update the Latest Arrivals slider
+  if (typeof updateLatestCars === "function") {
+    updateLatestCars();
+  }
 
   searchCars();
 }
