@@ -47,7 +47,10 @@ async function loadCars() {
 
   } catch (error) {
     console.error("Loading cars failed:", error);
-    if (carList) carList.textContent = "Unable to load cars.";
+
+    if (carList) {
+      carList.textContent = "Unable to load cars.";
+    }
   }
 }
 
@@ -189,6 +192,7 @@ async function loadAccounts() {
 
   } catch (error) {
     console.error("Loading accounts failed:", error);
+
     accountList.textContent =
       "Unable to load accounts. Please try again later.";
   }
@@ -255,7 +259,7 @@ function searchAccounts() {
       card.appendChild(noVideo);
     }
 
-    // ACCOUNT ADD TO CART BUTTON
+    // ACCOUNT ADD TO CART
     const addButton = document.createElement("button");
 
     addButton.textContent = "ADD TO CART";
@@ -263,7 +267,7 @@ function searchAccounts() {
 
     card.appendChild(addButton);
 
-    // ACCOUNT ORDER BUTTON
+    // ACCOUNT ORDER
     const orderButton = document.createElement("button");
 
     orderButton.textContent = "ORDER ACCOUNT";
@@ -418,28 +422,47 @@ function showCart() {
     box.style.display === "none" ? "block" : "none";
 
   updateCart();
+
+  // Bring cart into view when opened
+  if (box.style.display === "block") {
+    box.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
 }
 
 
 // =====================================
-// UPDATE CART
+// UPDATE CART + FLOATING CART COUNTER
 // =====================================
 
 function updateCart() {
   const count = document.getElementById("cartCount");
+  const floatingCount = document.getElementById("floatingCartCount");
   const items = document.getElementById("cartItems");
   const totalElement = document.getElementById("cartTotal");
 
-  if (!count || !items || !totalElement) return;
-
-  count.textContent = cart.reduce(
-    (sum, item) => sum + (item.quantity || 1),
+  const totalItems = cart.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 1),
     0
   );
 
+  // Normal cart counter
+  if (count) {
+    count.textContent = totalItems;
+  }
+
+  // Floating cart counter
+  if (floatingCount) {
+    floatingCount.textContent = totalItems;
+  }
+
+  if (!items || !totalElement) return;
+
   const total = cart.reduce(
     (sum, item) =>
-      sum + Number(item.price) * (item.quantity || 1),
+      sum + Number(item.price) * (Number(item.quantity) || 1),
     0
   );
 
@@ -498,7 +521,7 @@ function checkoutCart() {
 
   const total = cart.reduce(
     (sum, item) =>
-      sum + Number(item.price) * (item.quantity || 1),
+      sum + Number(item.price) * (Number(item.quantity) || 1),
     0
   );
 
