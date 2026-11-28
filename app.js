@@ -272,7 +272,9 @@ function searchAccounts() {
       video.className = "account-video";
       video.controls = true;
       video.playsInline = true;
-      video.preload = "none";
+      video.preload = "metadata";
+video.muted = true;
+video.playsInline = true;
       video.src = account.video_url;
 
       card.appendChild(video);
