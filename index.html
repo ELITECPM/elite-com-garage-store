@@ -3,7 +3,6 @@
 <html lang="en">
 
 <head>
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -11,15 +10,127 @@
 
   <meta name="theme-color" content="#05050a">
 
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 
+  <!-- LATEST ARRIVALS SLIDER DESIGN -->
+  <style>
+    #latestArrivals {
+      padding: 30px 5%;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .latest-heading {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .latest-heading h2 {
+      color: #55b5ff;
+      font-size: 27px;
+      margin-bottom: 5px;
+    }
+
+    .latest-heading p {
+      color: #a5a5a5;
+      font-size: 13px;
+    }
+
+    .latest-slider {
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #172f49;
+      border-radius: 14px;
+      background: #101010;
+      padding: 14px 0;
+    }
+
+    .latest-track {
+      display: flex;
+      width: max-content;
+      gap: 15px;
+      animation: latestScroll 45s linear infinite;
+    }
+
+    .latest-slider:hover .latest-track {
+      animation-play-state: paused;
+    }
+
+    .latest-card {
+      display: block;
+      flex: 0 0 270px;
+      width: 270px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid #263d56;
+      border-radius: 12px;
+      background: #191919;
+      text-decoration: none;
+      color: white;
+    }
+
+    .latest-card img {
+      display: block;
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      background: #080808;
+    }
+
+    .latest-card h3 {
+      padding: 12px;
+      color: #55b5ff;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .latest-card:hover {
+      border-color: #168cff;
+      box-shadow: 0 5px 22px #168cff35;
+    }
+
+    .latest-loading {
+      padding: 25px;
+      text-align: center;
+      color: #55b5ff;
+    }
+
+    @keyframes latestScroll {
+      from {
+        transform: translateX(0);
+      }
+
+      to {
+        transform: translateX(-50%);
+      }
+    }
+
+    @media(max-width: 600px) {
+      #latestArrivals {
+        padding: 25px 12px;
+      }
+
+      .latest-card {
+        flex-basis: 220px;
+        width: 220px;
+      }
+
+      .latest-card img {
+        height: 135px;
+      }
+
+      .latest-track {
+        animation-duration: 35s;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
   <!-- HEADER -->
   <header class="site-header">
-
     <div class="brand">
 
       <img
@@ -29,39 +140,28 @@
       >
 
       <div class="brand-text">
-
         <h1>ELITE CPM GARAGE</h1>
-
         <p>PREMIUM CPM CAR STORE</p>
-
       </div>
 
     </div>
-
   </header>
 
 
   <!-- NAVIGATION -->
   <nav>
-
     <a href="#home">Home</a>
-
     <a href="#showroom">Showroom</a>
-
     <a href="#accounts">Accounts</a>
-
     <a href="#contact">Contact</a>
-
   </nav>
 
 
   <!-- HERO -->
   <section class="hero" id="home">
-
     <a href="#showroom" class="btn">
       EXPLORE SHOWROOM
     </a>
-
   </section>
 
 
@@ -69,7 +169,6 @@
   <section id="showroom">
 
     <h2>ELITE CPM GARAGE SHOWROOM</h2>
-
 
     <!-- CAR CATEGORIES -->
     <div class="category-buttons">
@@ -93,6 +192,27 @@
     </div>
 
 
+    <!-- AUTOMATIC LATEST ARRIVALS -->
+    <section id="latestArrivals">
+
+      <div class="latest-heading">
+        <h2>🚘 LATEST ARRIVALS</h2>
+        <p>Explore our newest cars • Updated automatically</p>
+      </div>
+
+      <div class="latest-slider">
+
+        <div id="latestCarsTrack">
+          <div class="latest-loading">
+            Loading latest cars...
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+
     <!-- CAR SEARCH -->
     <div class="search-box">
 
@@ -110,9 +230,7 @@
     <div class="cart-section">
 
       <button onclick="showCart()">
-
         🛒 MY CART (<span id="cartCount">0</span>)
-
       </button>
 
     </div>
@@ -141,7 +259,6 @@
   </section>
 
 
-
   <!-- CPM ACCOUNTS CATALOGUE -->
   <section id="accounts">
 
@@ -167,13 +284,10 @@
 
     <!-- ACCOUNT CATALOGUE -->
     <div id="accountList">
-
       <p>Loading CPM accounts...</p>
-
     </div>
 
   </section>
-
 
 
   <!-- FOOTER -->
@@ -190,7 +304,6 @@
   </footer>
 
 
-
   <!-- SUPABASE LIBRARY -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -198,6 +311,95 @@
   <script src="app.js?v=17"></script>
 
 
-</body>
+  <!-- LATEST ARRIVALS JAVASCRIPT -->
+  <script>
 
+    let latestCarsSignature = "";
+
+    function escapeLatestHTML(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+    }
+
+    function updateLatestCars() {
+
+      const track = document.getElementById("latestCarsTrack");
+
+      if (!track) return;
+
+      // Use the existing cars loaded by app.js
+      const cars = typeof allCars !== "undefined"
+        ? allCars
+        : (window.allCars || []);
+
+      if (!Array.isArray(cars) || cars.length === 0) {
+        return;
+      }
+
+      // Newest cars first
+      const sortedCars = [...cars].sort((a, b) => {
+        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
+      });
+
+      // Detect changes in the car collection
+      const signature = sortedCars.map(car =>
+        `${car.id}-${car.name}-${car.image_url}`
+      ).join("|");
+
+      if (signature === latestCarsSignature) {
+        return;
+      }
+
+      latestCarsSignature = signature;
+
+      const cards = sortedCars.map(car => {
+
+        const detailsURL =
+          "view-car-details.html?id=" +
+          encodeURIComponent(car.id);
+
+        return `
+          <a
+            class="latest-card"
+            href="${detailsURL}"
+          >
+
+            <img
+              src="${escapeLatestHTML(car.image_url || "")}"
+              alt="${escapeLatestHTML(car.name || "Car")}"
+              loading="lazy"
+            >
+
+            <h3>
+              ${escapeLatestHTML(car.name || "Unnamed Car")}
+            </h3>
+
+          </a>
+        `;
+
+      }).join("");
+
+      // Duplicate cards for continuous scrolling
+      track.innerHTML = `
+        <div class="latest-track">
+          ${cards}
+          ${cards}
+        </div>
+      `;
+
+    }
+
+    // Check when app.js finishes loading cars
+    updateLatestCars();
+
+    setInterval(updateLatestCars, 1000);
+
+  </script>
+
+</body>
 </html>
