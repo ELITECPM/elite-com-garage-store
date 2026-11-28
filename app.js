@@ -643,3 +643,128 @@ document.addEventListener("DOMContentLoaded", () => {
   loadAccounts();
   updateCart();
 });
+// =====================================
+// FLOATING CART COUNTER
+// =====================================
+
+function updateFloatingCartCount() {
+  const floatingCount =
+    document.getElementById("floatingCartCount");
+
+  const totalItems = cart.reduce(
+    (sum, item) => sum + (Number(item.quantity) || 1),
+    0
+  );
+
+  if (floatingCount) {
+    floatingCount.textContent = totalItems;
+  }
+}
+
+
+// =====================================
+// OPEN CART IN A NEW TAB
+// =====================================
+
+function openCartPage() {
+  const cartWindow = window.open("", "_blank");
+
+  if (!cartWindow) {
+    alert("Please allow pop-ups for this website.");
+    return;
+  }
+
+  const total = cart.reduce(
+    (sum, item) =>
+      sum + Number(item.price) * (Number(item.quantity) || 1),
+    0
+  );
+
+  const rows = cart.map((item, index) => `
+    <div class="item">
+      <h3>${escapeCartText(item.name)}</h3>
+      <p>Type: ${item.type === "account" ? "CPM Account" : "Car"}</p>
+      <p>Quantity: ${Number(item.quantity) || 1}</p>
+      <p>Price: PKR ${Number(item.price) * (Number(item.quantity) || 1)}</p>
+      <button onclick="removeCartItem(${index})">Remove</button>
+    </div>
+  `).join("");
+
+  cartWindow.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>ELITE CPM GARAGE - My Cart</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <style>
+        body {
+          background: #080812;
+          color: white;
+          font-family: Arial, sans-serif;
+          padding: 20px;
+        }
+        h1 { color: #168cff; }
+        .item {
+          background: #151527;
+          border: 1px solid #263c70;
+          border-radius: 12px;
+          padding: 16px;
+          margin: 15px 0;
+        }
+        button {
+          background: #ff35b8;
+          color: white;
+          border: 0;
+          padding: 10px 16px;
+          border-radius: 7px;
+          cursor: pointer;
+        }
+        .total {
+          font-size: 22px;
+          color: #55b5ff;
+          font-weight: bold;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>ELITE CPM GARAGE</h1>
+      <h2>MY SHOPPING CART</h2>
+      <div id="items">${rows || "<p>Your cart is empty.</p>"}</div>
+      <p class="total">Total: PKR ${total}</p>
+      <button onclick="window.opener.checkoutCart(); window.close();">
+        PROCEED TO CHECKOUT
+      </button>
+      <script>
+        function removeCartItem(index) {
+          if (window.opener && !window.opener.closed) {
+            window.opener.removeCartItemFromCart(index);
+            window.location.reload();
+          }
+        }
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  cartWindow.document.close();
+}
+
+
+// Safely display item names
+function escapeCartText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+
+// Remove item from the original cart
+function removeCartItemFromCart(index) {
+  cart.splice(index, 1);
+  saveCart();
+  updateCart();
+}
