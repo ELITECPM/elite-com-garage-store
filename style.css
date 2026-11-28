@@ -1,12 +1,15 @@
+
 :root {
-  --bg: #090b12;
-  --surface: #111827;
-  --card: #151d2b;
-  --gold: #2589ff;
-  --gold-light: #65b5ff;
+  --bg: #080812;
+  --surface: #10101e;
+  --card: #151527;
+  --gold: #168cff;
+  --gold-light: #55b5ff;
+  --pink: #ff35b8;
+  --pink-light: #ff70d0;
   --text: #f5f8ff;
   --muted: #a5b2c5;
-  --border: #1c3d65;
+  --border: #263c70;
 }
 
 * {
@@ -30,8 +33,9 @@ body {
 
 header,
 .site-header {
-  background: #080808;
+  background: #080812;
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 3px 18px #168cff18;
   padding: 14px 5%;
   display: flex;
   align-items: center;
@@ -58,14 +62,15 @@ header,
 }
 
 .site-header .brand-text h1 {
-  color: var(--gold);
+  color: var(--gold-light);
   font-size: 25px;
   font-weight: 900;
   letter-spacing: 1px;
+  text-shadow: 0 0 12px #168cff75;
 }
 
 .site-header .brand-text p {
-  color: var(--muted);
+  color: var(--pink-light);
   font-size: 10px;
   letter-spacing: 2px;
 }
@@ -79,8 +84,8 @@ nav {
   flex-wrap: wrap;
   gap: 28px;
   padding: 17px;
-  background: #101010;
-  border-bottom: 1px solid #242424;
+  background: #10101e;
+  border-bottom: 1px solid var(--border);
 }
 
 nav a {
@@ -92,7 +97,8 @@ nav a {
 }
 
 nav a:hover {
-  color: var(--gold);
+  color: var(--pink);
+  text-shadow: 0 0 10px #ff35b880;
 }
 
 /* HERO */
@@ -106,7 +112,7 @@ nav a:hover {
   align-items: center;
   text-align: center;
   background:
-    linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.60)),
+    linear-gradient(rgba(5,5,18,0.45), rgba(5,5,18,0.65)),
     url("./mercedes.jpg") center center / cover no-repeat;
   border-bottom: 1px solid var(--border);
 }
@@ -117,11 +123,12 @@ nav a:hover {
   font-weight: 900;
   line-height: 1.2;
   margin-bottom: 16px;
+  text-shadow: 0 0 18px #168cff90;
 }
 
 .hero p {
   max-width: 600px;
-  color: #bdbdbd;
+  color: #c6c6d8;
   font-size: 16px;
   margin-bottom: 25px;
 }
@@ -132,8 +139,8 @@ button,
 .btn,
 .hero a {
   display: inline-block;
-  background: linear-gradient(135deg, #65b5ff, #1261cf);
-  color: #171106;
+  background: linear-gradient(135deg, #168cff, #ff35b8);
+  color: white;
   padding: 12px 23px;
   border: none;
   border-radius: 7px;
@@ -146,9 +153,9 @@ button,
 button:hover,
 .btn:hover,
 .hero a:hover {
-  background: var(--gold-light);
+  background: linear-gradient(135deg, #55b5ff, #ff70d0);
   transform: translateY(-2px);
-  box-shadow: 0 5px 22px #2589ff35;
+  box-shadow: 0 5px 22px #168cff55, 0 0 15px #ff35b840;
 }
 
 /* SECTIONS */
@@ -162,6 +169,7 @@ section h2 {
   color: var(--gold-light);
   font-size: 30px;
   margin-bottom: 25px;
+  text-shadow: 0 0 12px #168cff45;
 }
 
 /* STATS */
@@ -172,7 +180,7 @@ section h2 {
   grid-template-columns: repeat(4, 1fr);
   gap: 15px;
   padding: 30px 5%;
-  background: #111;
+  background: #10101e;
 }
 
 .stat,
@@ -186,7 +194,7 @@ section h2 {
 
 .stat h3,
 .stat-card h3 {
-  color: var(--gold);
+  color: var(--pink);
   font-size: 27px;
 }
 
@@ -210,9 +218,9 @@ select,
 .search-box input {
   width: 100%;
   padding: 14px;
-  background: #171717;
+  background: #11111f;
   color: white;
-  border: 1px solid #393328;
+  border: 1px solid var(--border);
   border-radius: 8px;
   outline: none;
 }
@@ -220,7 +228,8 @@ select,
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: var(--gold);
+  border-color: var(--pink);
+  box-shadow: 0 0 10px #ff35b840;
 }
 
 /* CATEGORIES */
@@ -234,14 +243,14 @@ select:focus {
 }
 
 .category-buttons button {
-  background: #191919;
-  color: var(--gold);
-  border: 1px solid #1c3d65;
+  background: #151527;
+  color: var(--gold-light);
+  border: 1px solid var(--border);
 }
 
 .category-buttons button:hover {
-  background: var(--gold);
-  color: #111;
+  background: linear-gradient(135deg, #168cff, #ff35b8);
+  color: white;
 }
 
 /* CAR SHOWROOM */
@@ -262,8 +271,8 @@ select:focus {
   min-width: 0;
   overflow: hidden;
   padding: 13px;
-  background: linear-gradient(145deg, #202020, #111);
-  border: 1px solid #34302a;
+  background: linear-gradient(145deg, #1a1a30, #10101e);
+  border: 1px solid var(--border);
   border-radius: 13px;
   text-align: center;
   transition: 0.3s;
@@ -272,8 +281,8 @@ select:focus {
 #carList > div:hover,
 .car:hover {
   transform: translateY(-5px);
-  border-color: var(--gold);
-  box-shadow: 0 8px 28px #2589ff20;
+  border-color: var(--pink);
+  box-shadow: 0 8px 28px #168cff30, 0 0 15px #ff35b820;
 }
 
 #carList img,
@@ -282,7 +291,7 @@ select:focus {
   width: 100%;
   height: 175px;
   object-fit: contain;
-  background: #101010;
+  background: #10101e;
   border-radius: 9px;
 }
 
@@ -295,7 +304,7 @@ select:focus {
 
 #carList p,
 .car p {
-  color: #b5b5b5;
+  color: var(--muted);
   margin: 7px 0;
   font-size: 14px;
 }
@@ -316,7 +325,7 @@ select:focus {
   margin: 20px auto;
   padding: 20px;
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--pink);
   border-radius: 12px;
 }
 
@@ -339,7 +348,7 @@ select:focus {
 
 .step h3,
 .step-card h3 {
-  color: var(--gold);
+  color: var(--pink);
 }
 
 /* FAQ */
@@ -365,10 +374,94 @@ details p {
   padding-top: 12px;
 }
 
+/* ACCOUNT VIDEOS */
+
+#accountList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+#accountList > * {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+#accountList video {
+  display: block;
+  width: 100%;
+  height: 160px;
+  max-height: 160px;
+  object-fit: contain;
+  background: #000;
+  border-radius: 8px;
+}
+
+#accountList img {
+  display: none;
+}
+
+/* ADMIN CAR PRICE EDITING */
+
+#adminCars {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 700px;
+  margin: 20px auto;
+}
+
+.admin-car-item {
+  background: #11111f;
+  border: 1px solid var(--gold);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 15px;
+  text-align: left;
+}
+
+.admin-car-item h3 {
+  color: var(--gold-light);
+  margin-bottom: 15px;
+}
+
+.admin-car-item label {
+  display: block;
+  color: white;
+  margin: 10px 0 5px;
+}
+
+.admin-car-item input {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  background: #11111f;
+  color: white;
+  padding: 12px;
+  border: 1px solid var(--pink);
+  border-radius: 8px;
+}
+
+.admin-car-item button {
+  margin: 8px 5px 0 0;
+}
+
 /* FOOTER */
 
 footer {
-  background: #101010;
+  background: #10101e;
   border-top: 1px solid var(--border);
   padding: 28px 15px;
   margin-top: 30px;
@@ -415,15 +508,13 @@ footer {
     font-size: 12px;
   }
 
-  /* MOBILE HERO IMAGE */
-
   .hero {
     min-height: 0;
     height: auto;
     aspect-ratio: 16 / 9;
     padding: 20px 12px;
     background-image:
-      linear-gradient(rgba(0,0,0,0.35), rgba(0,0,0,0.50)),
+      linear-gradient(rgba(5,5,18,0.35), rgba(5,5,18,0.50)),
       url("./mercedes.jpg");
     background-size: 100% 100%, 100% 100%;
     background-position: center;
@@ -471,120 +562,4 @@ footer {
   #carList {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-/* MOBILE */
-
-@media (max-width: 768px) {
-
-  .site-header {
-    padding: 10px 14px;
-  }
-
-  .site-header .brand {
-    flex-direction: row;
-    flex-wrap: nowrap;
-    gap: 10px;
-  }
-
-  .site-header .logo {
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-    max-width: 40px !important;
-    max-height: 40px !important;
-    flex: 0 0 40px !important;
-  }
-
-  .site-header .brand-text h1 {
-    font-size: 20px;
-  }
-
-  .site-header .brand-text p {
-    font-size: 9px;
-    letter-spacing: 1px;
-  }
-
-  nav {
-    gap: 15px;
-    padding: 14px 8px;
-    font-size: 12px;
-  }
-/* FIX ACCOUNT VIDEO SIZE */
-#accountList {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 12px;
-  width: 100%;
-  max-width: 100%;
-  padding: 10px;
-  box-sizing: border-box;
-}
-
-#accountList > * {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-#accountList video {
-  display: block !important;
-  width: 100% !important;
-  height: 160px !important;
-  max-height: 160px !important;
-  object-fit: contain !important;
-  background: #000;
-  border-radius: 8px;
-}
-
-#accountList img {
-  display: none !important;
-}
-
-/* ADMIN CAR PRICE EDITING */
-
-#adminCars {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  max-width: 700px;
-  margin: 20px auto;
-}
-
-.admin-car-item {
-  background: #111827;
-  border: 1px solid #2589ff;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 15px;
-  text-align: left;
-}
-
-.admin-car-item h3 {
-  color: #65b5ff;
-  margin-bottom: 15px;
-}
-
-.admin-car-item label {
-  display: block;
-  color: white;
-  margin: 10px 0 5px;
-}
-
-.admin-car-item input {
-  display: block;
-  width: 100%;
-  margin-bottom: 12px;
-  background: #171717;
-  color: white;
-  padding: 12px;
-  border: 1px solid #2589ff;
-  border-radius: 8px;
-}
-
-.admin-car-item button {
-  margin: 8px 5px 0 0;
 }
