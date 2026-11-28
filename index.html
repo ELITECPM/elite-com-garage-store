@@ -10,9 +10,8 @@
 
   <meta name="theme-color" content="#080812">
 
-  <link rel="stylesheet" href="style.css?v=18">
+  <link rel="stylesheet" href="style.css?v=19">
 
-  <!-- LATEST ARRIVALS + FLOATING CART DESIGN -->
   <style>
     #latestArrivals {
       padding: 30px 5%;
@@ -97,16 +96,11 @@
     }
 
     @keyframes latestScroll {
-      from {
-        transform: translateX(0);
-      }
-
-      to {
-        transform: translateX(-50%);
-      }
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
     }
 
-    /* FLOATING CART BUTTON */
+    /* FLOATING CART */
     #floatingCart {
       position: fixed;
       right: 22px;
@@ -123,17 +117,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow:
-        0 0 12px #168cff,
-        0 0 22px #ff35b8;
+      box-shadow: 0 0 12px #168cff, 0 0 22px #ff35b8;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     #floatingCart:hover {
       transform: scale(1.08);
-      box-shadow:
-        0 0 18px #168cff,
-        0 0 28px #ff35b8;
+      box-shadow: 0 0 18px #168cff, 0 0 28px #ff35b8;
     }
 
     #floatingCartCount {
@@ -187,21 +177,14 @@
   <!-- HEADER -->
   <header class="site-header">
     <div class="brand">
-
-      <img
-        src="elite-logo.png"
-        alt="elite cpm Logo"
-        class="logo"
-      >
+      <img src="elite-logo.png" alt="Elite CPM Logo" class="logo">
 
       <div class="brand-text">
         <h1>ELITE CPM GARAGE</h1>
         <p>PREMIUM CPM CAR STORE</p>
       </div>
-
     </div>
   </header>
-
 
   <!-- NAVIGATION -->
   <nav>
@@ -211,90 +194,56 @@
     <a href="#contact">Contact</a>
   </nav>
 
-
   <!-- HERO -->
   <section class="hero" id="home">
-    <a href="#showroom" class="btn">
-      EXPLORE SHOWROOM
-    </a>
+    <a href="#showroom" class="btn">EXPLORE SHOWROOM</a>
   </section>
-
 
   <!-- CAR SHOWROOM -->
   <section id="showroom">
 
     <h2>ELITE CPM GARAGE SHOWROOM</h2>
 
-    <!-- CAR CATEGORIES -->
     <div class="category-buttons">
-
-      <button onclick="filterCars('Trending Cars')">
-        🔥 Trending
-      </button>
-
-      <button onclick="filterCars('New Update Cars')">
-        🆕 New Updates
-      </button>
-
-      <button onclick="filterCars('CPM2 Cars')">
-        🚘 CPM2
-      </button>
-
-      <button onclick="filterCars('All')">
-        All Cars
-      </button>
-
+      <button onclick="filterCars('Trending Cars')">🔥 Trending</button>
+      <button onclick="filterCars('New Update Cars')">🆕 New Updates</button>
+      <button onclick="filterCars('CPM2 Cars')">🚘 CPM2</button>
+      <button onclick="filterCars('All')">All Cars</button>
     </div>
 
-
-    <!-- AUTOMATIC LATEST ARRIVALS -->
+    <!-- LATEST ARRIVALS -->
     <section id="latestArrivals">
-
       <div class="latest-heading">
         <h2>🚘 LATEST ARRIVALS</h2>
         <p>Explore our newest cars • Updated automatically</p>
       </div>
 
       <div class="latest-slider">
-
         <div id="latestCarsTrack">
-          <div class="latest-loading">
-            Loading latest cars...
-          </div>
+          <div class="latest-loading">Loading latest cars...</div>
         </div>
-
       </div>
-
     </section>
-
 
     <!-- CAR SEARCH -->
     <div class="search-box">
-
       <input
         type="text"
         id="carSearch"
         placeholder="🔍 Search your favourite car..."
         oninput="searchCars()"
       >
-
     </div>
 
-
-    <!-- CART -->
+    <!-- NORMAL CART -->
     <div class="cart-section">
-
       <button onclick="showCart()">
         🛒 MY CART (<span id="cartCount">0</span>)
       </button>
-
     </div>
 
-
     <div id="cartBox" style="display:none;">
-
       <h2>MY SHOPPING CART</h2>
-
       <div id="cartItems"></div>
 
       <h3>
@@ -304,65 +253,47 @@
       <button onclick="chooseOrderMethod()">
         I WANT TO ORDER
       </button>
-
     </div>
-
 
     <!-- CAR LIST -->
     <div id="carList"></div>
 
   </section>
 
-
-  <!-- CPM ACCOUNTS CATALOGUE -->
+  <!-- CPM ACCOUNTS -->
   <section id="accounts">
 
     <h2>ELITE CPM GARAGE ACCOUNTS</h2>
 
-    <p>
-      EXPLORE OUR PREMIUM CPM ACCOUNTS
-    </p>
+    <p>EXPLORE OUR PREMIUM CPM ACCOUNTS</p>
 
-
-    <!-- ACCOUNT SEARCH -->
     <div class="search-box">
-
       <input
         type="text"
         id="accountSearch"
         placeholder="🔍 Search CPM accounts..."
         oninput="searchAccounts()"
       >
-
     </div>
 
-
-    <!-- ACCOUNT CATALOGUE -->
     <div id="accountList">
       <p>Loading CPM accounts...</p>
     </div>
 
   </section>
 
-
   <!-- FOOTER -->
   <footer id="contact">
-
     <h3>ELITE CPM GARAGE</h3>
-
     <p>Premium CPM Cars • Quality • Style</p>
-
     <p>CPM Accounts • Premium Collection</p>
-
     <p>© 2026 ELITECPMGARGE. All rights reserved.</p>
-
   </footer>
 
-
-  <!-- FLOATING CART BUTTON -->
+  <!-- FLOATING CART: OPENS A NEW TAB -->
   <button
     id="floatingCart"
-    onclick="showCart()"
+    onclick="openCartPage()"
     aria-label="Open shopping cart"
     title="My Shopping Cart"
   >
@@ -370,17 +301,14 @@
     <span id="floatingCartCount">0</span>
   </button>
 
-
-  <!-- SUPABASE LIBRARY -->
+  <!-- SUPABASE -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- MAIN JAVASCRIPT -->
-  <script src="app.js?v=18"></script>
+  <script src="app.js?v=19"></script>
 
-
-  <!-- LATEST ARRIVALS JAVASCRIPT -->
+  <!-- LATEST ARRIVALS -->
   <script>
-
     let latestCarsSignature = "";
 
     function escapeLatestHTML(value) {
@@ -394,7 +322,6 @@
     }
 
     function updateLatestCars() {
-
       const track = document.getElementById("latestCarsTrack");
 
       if (!track) return;
@@ -403,49 +330,36 @@
         ? allCars
         : (window.allCars || []);
 
-      if (!Array.isArray(cars) || cars.length === 0) {
-        return;
-      }
+      if (!Array.isArray(cars) || cars.length === 0) return;
 
-      const sortedCars = [...cars].sort((a, b) => {
-        return new Date(b.created_at || 0) - new Date(a.created_at || 0);
-      });
+      const sortedCars = [...cars].sort((a, b) =>
+        new Date(b.created_at || 0) -
+        new Date(a.created_at || 0)
+      );
 
       const signature = sortedCars.map(car =>
         `${car.id}-${car.name}-${car.image_url}`
       ).join("|");
 
-      if (signature === latestCarsSignature) {
-        return;
-      }
+      if (signature === latestCarsSignature) return;
 
       latestCarsSignature = signature;
 
       const cards = sortedCars.map(car => {
-
         const detailsURL =
           "view-car-details.html?id=" +
           encodeURIComponent(car.id);
 
         return `
-          <a
-            class="latest-card"
-            href="${detailsURL}"
-          >
-
+          <a class="latest-card" href="${detailsURL}">
             <img
               src="${escapeLatestHTML(car.image_url || "")}"
               alt="${escapeLatestHTML(car.name || "Car")}"
               loading="lazy"
             >
-
-            <h3>
-              ${escapeLatestHTML(car.name || "Unnamed Car")}
-            </h3>
-
+            <h3>${escapeLatestHTML(car.name || "Unnamed Car")}</h3>
           </a>
         `;
-
       }).join("");
 
       track.innerHTML = `
@@ -454,13 +368,10 @@
           ${cards}
         </div>
       `;
-
     }
 
     updateLatestCars();
-
     setInterval(updateLatestCars, 1000);
-
   </script>
 
 </body>
