@@ -440,6 +440,58 @@ function openCartPage() {
 
 
 // =====================================
+// COPY ACCOUNT NUMBER
+// =====================================
+
+async function copyEliteAccountNumber(button) {
+  const number = "00300113016521";
+
+  try {
+    await navigator.clipboard.writeText(number);
+
+    button.textContent = "COPIED!";
+    button.style.background = "#168b48";
+
+    setTimeout(() => {
+      button.textContent = "COPY ACCOUNT NUMBER";
+      button.style.background = "#168cff";
+    }, 2000);
+
+  } catch (error) {
+
+    const temporaryInput = document.createElement("textarea");
+    temporaryInput.value = number;
+    temporaryInput.style.position = "fixed";
+    temporaryInput.style.opacity = "0";
+
+    document.body.appendChild(temporaryInput);
+    temporaryInput.select();
+
+    try {
+      const copied = document.execCommand("copy");
+
+      if (!copied) {
+        throw new Error("Copy command failed");
+      }
+
+      button.textContent = "COPIED!";
+      button.style.background = "#168b48";
+
+      setTimeout(() => {
+        button.textContent = "COPY ACCOUNT NUMBER";
+        button.style.background = "#168cff";
+      }, 2000);
+
+    } catch (fallbackError) {
+      alert("Please copy manually: " + number);
+    }
+
+    temporaryInput.remove();
+  }
+}
+
+
+// =====================================
 // PAYMENT POPUP AND CHECKOUT
 // =====================================
 
@@ -532,15 +584,33 @@ function checkoutCart() {
         <p><strong>Account Title:</strong><br>
         HALEEMA UZAIR</p>
 
-        <p><strong>IBAN:</strong><br>
-        <span style="color:#55b5ff;word-break:break-all;">
-          00300113016521
-        </span></p>
+        <p><strong>Account Number / IBAN:</strong><br>
+        <span style="
+          color:#55b5ff;
+          word-break:break-all;
+        ">00300113016521</span></p>
+
+        <button id="eliteCopyAccount" type="button" style="
+          display:block;
+          width:100%;
+          padding:11px;
+          margin:8px 0 14px;
+          background:#168cff;
+          color:white;
+          border:0;
+          border-radius:8px;
+          font-weight:bold;
+          cursor:pointer;
+        ">COPY ACCOUNT NUMBER</button>
 
         <p><strong>Amount:</strong><br>
-        <span style="color:#55b5ff;font-size:20px;">
+        <span style="
+          color:#55b5ff;
+          font-size:20px;
+        ">
           PKR ${total.toLocaleString("en-PK")}
         </span></p>
+
       </div>
 
       <p style="
@@ -578,6 +648,16 @@ function checkoutCart() {
 
   document.body.appendChild(popup);
 
+
+  // COPY ACCOUNT BUTTON
+
+  document.getElementById("eliteCopyAccount").onclick = function() {
+    copyEliteAccountNumber(this);
+  };
+
+
+  // CLOSE POPUP
+
   document.getElementById("closePaymentPopup").onclick = () => {
     popup.remove();
   };
@@ -588,7 +668,11 @@ function checkoutCart() {
     }
   });
 
+
+  // I HAVE PAID BUTTON
+
   document.getElementById("elitePaidButton").onclick = () => {
+
     const message =
       "Hello ELITE CPM GARAGE!\n\n" +
       "I have completed my payment.\n\n" +
