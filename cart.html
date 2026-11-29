@@ -8,7 +8,7 @@
 
   <title>My Cart | ELITE CPM GARAGE</title>
 
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 
   <style>
     * {
@@ -118,6 +118,104 @@
       gap: 8px;
     }
 
+    /* PAYMENT POPUP */
+
+    .payment-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background: rgba(0, 0, 0, 0.85);
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .payment-overlay.show {
+      display: flex;
+    }
+
+    .payment-box {
+      width: 100%;
+      max-width: 390px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      padding: 24px;
+      background: #10101e;
+      border: 1px solid #168cff;
+      border-radius: 16px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 0 25px #168cff40;
+    }
+
+    .payment-box h2 {
+      color: #55b5ff;
+      margin: 5px 0 20px;
+    }
+
+    .payment-close {
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      background: transparent;
+      color: white;
+      font-size: 25px;
+      padding: 4px 10px;
+    }
+
+    .bank-details {
+      padding: 16px;
+      background: #151527;
+      border: 1px solid #263c70;
+      border-radius: 10px;
+      text-align: left;
+      line-height: 1.8;
+    }
+
+    .bank-details p {
+      margin: 8px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .bank-details strong {
+      color: #55b5ff;
+    }
+
+    .payment-amount {
+      color: #55b5ff;
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .payment-instruction {
+      color: #c5c5d5;
+      font-size: 13px;
+      margin: 18px 0;
+    }
+
+    .paid-button {
+      width: 100%;
+      padding: 15px;
+      background: #168b48;
+      color: white;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .paid-button:hover {
+      background: #20a65b;
+    }
+
+    .payment-note {
+      color: #a5b2c5;
+      font-size: 11px;
+      margin-top: 12px;
+    }
+
     @media (max-width: 600px) {
       body {
         padding: 12px;
@@ -137,12 +235,22 @@
       .actions {
         display: block;
       }
+
+      .payment-box {
+        padding: 20px;
+      }
+
+      .payment-close {
+        width: auto;
+      }
     }
   </style>
 </head>
 
 <body>
+
   <div class="container">
+
     <h1>ELITE CPM GARAGE</h1>
     <h2>MY SHOPPING CART 🛒</h2>
 
@@ -156,9 +264,75 @@
       <button onclick="checkout()">PROCEED TO CHECKOUT</button>
       <button onclick="continueShopping()">CONTINUE SHOPPING</button>
     </div>
+
   </div>
 
+
+  <!-- PAYMENT POPUP -->
+
+  <div class="payment-overlay" id="paymentPopup">
+
+    <div class="payment-box">
+
+      <button
+        class="payment-close"
+        onclick="closePaymentPopup()"
+      >×</button>
+
+      <h2>PAYMENT DETAILS</h2>
+
+      <div class="bank-details">
+
+        <p>
+          <strong>Bank:</strong><br>
+          Meezan Bank
+        </p>
+
+        <p>
+          <strong>Account Title:</strong><br>
+          HALEEMA UZAIR
+        </p>
+
+        <p>
+          <strong>IBAN:</strong><br>
+          <span>00300113016521</span>
+        </p>
+
+        <p>
+          <strong>Amount to Pay:</strong><br>
+          <span class="payment-amount" id="paymentAmount">
+            PKR 0
+          </span>
+        </p>
+
+      </div>
+
+      <p class="payment-instruction">
+        Pay the amount and send your payment screenshot on WhatsApp.
+      </p>
+
+      <button
+        class="paid-button"
+        onclick="confirmPayment()"
+      >
+        I HAVE PAID
+      </button>
+
+      <p class="payment-note">
+        Send Screenshot & CPM Account Details
+      </p>
+
+    </div>
+
+  </div>
+
+
   <script>
+
+    // =====================================
+    // CART STORAGE
+    // =====================================
+
     function getCart() {
       try {
         const data = JSON.parse(
@@ -171,6 +345,11 @@
       }
     }
 
+
+    // =====================================
+    // HTML ESCAPE
+    // =====================================
+
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, char => ({
         "&": "&amp;",
@@ -181,7 +360,28 @@
       })[char]);
     }
 
+
+    // =====================================
+    // CART TOTAL
+    // =====================================
+
+    function calculateTotal(cart) {
+      return cart.reduce(
+        (sum, item) =>
+          sum +
+          Math.max(0, Number(item.price) || 0) *
+          Math.max(1, Number(item.quantity) || 1),
+        0
+      );
+    }
+
+
+    // =====================================
+    // DISPLAY CART
+    // =====================================
+
     function renderCart() {
+
       const cart = getCart();
       const container = document.getElementById("cartItems");
 
@@ -194,6 +394,7 @@
       }
 
       cart.forEach((item, index) => {
+
         const quantity = Math.max(1, Number(item.quantity) || 1);
         const price = Math.max(0, Number(item.price) || 0);
         const subtotal = quantity * price;
@@ -205,39 +406,65 @@
 
         card.innerHTML = `
           <h3>${escapeHTML(item.name)}</h3>
+
           <p>Type: ${
             item.type === "account" ? "CPM Account" : "Car"
           }</p>
+
           <p>Quantity: ${quantity}</p>
+
           <p>Unit price: PKR ${price.toLocaleString("en-PK")}</p>
+
           <p>Subtotal: PKR ${subtotal.toLocaleString("en-PK")}</p>
+
           <button class="remove" onclick="removeItem(${index})">
             REMOVE
           </button>
         `;
 
         container.appendChild(card);
+
       });
 
       document.getElementById("cartTotal").textContent =
         total.toLocaleString("en-PK");
     }
 
+
+    // =====================================
+    // REMOVE ITEM
+    // =====================================
+
     function removeItem(index) {
+
       const cart = getCart();
 
       cart.splice(index, 1);
 
-      localStorage.setItem("eliteCart", JSON.stringify(cart));
+      localStorage.setItem(
+        "eliteCart",
+        JSON.stringify(cart)
+      );
 
       renderCart();
     }
+
+
+    // =====================================
+    // CONTINUE SHOPPING
+    // =====================================
 
     function continueShopping() {
       window.location.href = "index.html";
     }
 
+
+    // =====================================
+    // OPEN PAYMENT POPUP
+    // =====================================
+
     function checkout() {
+
       const cart = getCart();
 
       if (!cart.length) {
@@ -245,44 +472,109 @@
         return;
       }
 
+      const total = calculateTotal(cart);
+
+      document.getElementById("paymentAmount").textContent =
+        "PKR " + total.toLocaleString("en-PK");
+
+      document.getElementById("paymentPopup").classList.add("show");
+    }
+
+
+    // =====================================
+    // CLOSE PAYMENT POPUP
+    // =====================================
+
+    function closePaymentPopup() {
+      document.getElementById("paymentPopup").classList.remove("show");
+    }
+
+
+    // =====================================
+    // CONFIRM PAYMENT / WHATSAPP
+    // =====================================
+
+    function confirmPayment() {
+
+      const cart = getCart();
+
+      if (!cart.length) {
+        closePaymentPopup();
+        alert("Your cart is empty!");
+        return;
+      }
+
       const order = cart.map(item => {
+
         const quantity = Math.max(1, Number(item.quantity) || 1);
         const price = Math.max(0, Number(item.price) || 0);
+
         const type =
           item.type === "account" ? "CPM Account" : "Car";
 
-        return `${type}: ${item.name} x${quantity} - PKR ${
-          price * quantity
-        }`;
+        return (
+          type + ": " + item.name +
+          " x" + quantity +
+          " - PKR " + (price * quantity)
+        );
+
       }).join("\n");
 
-      const total = cart.reduce(
-        (sum, item) =>
-          sum +
-          Math.max(0, Number(item.price) || 0) *
-          Math.max(1, Number(item.quantity) || 1),
-        0
-      );
+      const total = calculateTotal(cart);
 
       const message =
-        "Hello ELITE CPM GARAGE!\n\nMy order:\n" +
+        "Hello ELITE CPM GARAGE!\n\n" +
+        "I have completed my payment.\n\n" +
+        "MY ORDER:\n" +
         order +
-        "\n\nTotal: PKR " + total;
+        "\n\nTOTAL: PKR " + total +
+        "\n\nI will attach my payment screenshot here.\n" +
+        "My CPM account details are:\n" +
+        "Please guide me with the order.";
 
-      window.open(
+      const whatsappURL =
         "https://wa.me/923196603839?text=" +
-        encodeURIComponent(message),
-        "_blank"
-      );
+        encodeURIComponent(message);
+
+      window.open(whatsappURL, "_blank");
+
     }
 
+
+    // =====================================
+    // CLOSE WHEN CLICKING OUTSIDE
+    // =====================================
+
+    document.getElementById("paymentPopup").addEventListener(
+      "click",
+      function(event) {
+        if (event.target === this) {
+          closePaymentPopup();
+        }
+      }
+    );
+
+
+    // =====================================
+    // SYNC CART
+    // =====================================
+
     window.addEventListener("storage", event => {
+
       if (event.key === "eliteCart") {
         renderCart();
       }
+
     });
 
+
+    // =====================================
+    // START
+    // =====================================
+
     renderCart();
+
   </script>
+
 </body>
 </html>
