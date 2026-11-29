@@ -44,6 +44,7 @@ body {
 
 header,
 .site-header {
+  position: relative;
   background: rgba(8, 8, 18, 0.90);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 3px 18px #168cff18;
@@ -84,6 +85,156 @@ header,
   color: var(--pink-light);
   font-size: 10px;
   letter-spacing: 2px;
+}
+
+/* CUSTOMER MENU */
+
+.customer-menu {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  z-index: 100000;
+}
+
+.menu-toggle {
+  width: 48px;
+  height: 45px;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: rgba(16, 16, 30, 0.95);
+  color: var(--gold-light);
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0 12px #168cff55;
+}
+
+.menu-toggle:hover {
+  background: #151527;
+  transform: scale(1.04);
+}
+
+.menu-dropdown {
+  display: none;
+  position: absolute;
+  top: 53px;
+  right: 0;
+  width: 180px;
+  padding: 8px;
+  background: #10101e;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 0 18px #168cff55;
+}
+
+.menu-dropdown.show {
+  display: block;
+}
+
+.menu-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 3px 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: none;
+  transform: none;
+}
+
+.menu-dropdown button:hover {
+  background: linear-gradient(135deg, #168cff, #ff35b8);
+  color: white;
+  transform: none;
+  box-shadow: none;
+}
+
+/* CUSTOMER FEEDBACK AND COMPLAINT MODAL */
+
+.customer-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100001;
+  background: rgba(0, 0, 0, 0.82);
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+}
+
+.customer-modal.show {
+  display: flex;
+}
+
+.customer-modal-content {
+  width: 100%;
+  max-width: 420px;
+  padding: 22px;
+  background: #10101e;
+  border: 1px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 0 22px #168cff55, 0 0 12px #ff35b830;
+  text-align: left;
+}
+
+.customer-modal-content h2 {
+  color: var(--gold-light);
+  font-size: 23px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.customer-modal-content input,
+.customer-modal-content textarea {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #080812;
+  color: white;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.customer-modal-content textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.customer-modal-content input:focus,
+.customer-modal-content textarea:focus {
+  border-color: var(--pink);
+  outline: none;
+  box-shadow: 0 0 10px #ff35b840;
+}
+
+.customer-modal-content .send-button,
+.customer-modal-content .close-button {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 0;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.customer-modal-content .send-button {
+  background: linear-gradient(135deg, #168cff, #ff35b8);
+}
+
+.customer-modal-content .close-button {
+  background: #ff35b8;
 }
 
 /* NAVIGATION */
@@ -484,7 +635,6 @@ footer {
 /* MOBILE */
 
 @media (max-width: 768px) {
-
   body {
     background-attachment: scroll;
   }
@@ -516,6 +666,15 @@ footer {
   .site-header .brand-text p {
     font-size: 9px;
     letter-spacing: 1px;
+  }
+
+  .customer-menu {
+    top: 12px;
+    right: 12px;
+  }
+
+  .brand {
+    padding-right: 55px;
   }
 
   nav {
@@ -569,6 +728,10 @@ footer {
   .steps,
   .steps-section {
     grid-template-columns: 1fr;
+  }
+
+  .customer-modal-content {
+    padding: 18px;
   }
 }
 
