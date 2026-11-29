@@ -189,6 +189,22 @@
       font-weight: bold;
     }
 
+    /* COPY ACCOUNT BUTTON */
+
+    .copy-account-button {
+      width: 100%;
+      background: #168cff;
+      color: white;
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin: 8px 0 14px;
+    }
+
+    .copy-account-button.copied {
+      background: #168b48;
+    }
+
     .payment-instruction {
       color: #c5c5d5;
       font-size: 13px;
@@ -267,7 +283,6 @@
 
   </div>
 
-
   <!-- PAYMENT POPUP -->
 
   <div class="payment-overlay" id="paymentPopup">
@@ -277,6 +292,7 @@
       <button
         class="payment-close"
         onclick="closePaymentPopup()"
+        aria-label="Close payment popup"
       >×</button>
 
       <h2>PAYMENT DETAILS</h2>
@@ -294,9 +310,17 @@
         </p>
 
         <p>
-          <strong>IBAN:</strong><br>
-          <span>00300113016521</span>
+          <strong>Account Number / IBAN:</strong><br>
+          <span id="accountNumber">00300113016521</span>
         </p>
+
+        <button
+          type="button"
+          class="copy-account-button"
+          onclick="copyAccountNumber()"
+        >
+          COPY ACCOUNT NUMBER
+        </button>
 
         <p>
           <strong>Amount to Pay:</strong><br>
@@ -325,7 +349,6 @@
     </div>
 
   </div>
-
 
   <script>
 
@@ -482,6 +505,58 @@
 
 
     // =====================================
+    // COPY ACCOUNT NUMBER
+    // =====================================
+
+    async function copyAccountNumber() {
+
+      const number = "00300113016521";
+      const button = document.querySelector(".copy-account-button");
+
+      try {
+
+        await navigator.clipboard.writeText(number);
+
+        button.textContent = "COPIED!";
+        button.classList.add("copied");
+
+        setTimeout(() => {
+          button.textContent = "COPY ACCOUNT NUMBER";
+          button.classList.remove("copied");
+        }, 2000);
+
+      } catch (error) {
+
+        // Fallback for browsers where clipboard API is unavailable
+
+        const temporaryInput = document.createElement("textarea");
+        temporaryInput.value = number;
+        temporaryInput.style.position = "fixed";
+        temporaryInput.style.opacity = "0";
+
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+
+        try {
+          document.execCommand("copy");
+          button.textContent = "COPIED!";
+          button.classList.add("copied");
+
+          setTimeout(() => {
+            button.textContent = "COPY ACCOUNT NUMBER";
+            button.classList.remove("copied");
+          }, 2000);
+
+        } catch {
+          alert("Please copy manually: " + number);
+        }
+
+        temporaryInput.remove();
+      }
+    }
+
+
+    // =====================================
     // CLOSE PAYMENT POPUP
     // =====================================
 
@@ -537,7 +612,6 @@
         encodeURIComponent(message);
 
       window.open(whatsappURL, "_blank");
-
     }
 
 
