@@ -440,7 +440,7 @@ function openCartPage() {
 
 
 // =====================================
-// CHECKOUT
+// PAYMENT POPUP AND CHECKOUT
 // =====================================
 
 function checkoutCart() {
@@ -450,6 +450,13 @@ function checkoutCart() {
     alert("Your cart is empty!");
     return;
   }
+
+  const total = cart.reduce(
+    (sum, item) =>
+      sum + (Number(item.price) || 0) *
+      (Number(item.quantity) || 1),
+    0
+  );
 
   const order = cart.map(item => {
     const quantity = Number(item.quantity) || 1;
@@ -463,23 +470,140 @@ function checkoutCart() {
     );
   }).join("\n");
 
-  const total = cart.reduce(
-    (sum, item) =>
-      sum + (Number(item.price) || 0) *
-      (Number(item.quantity) || 1),
-    0
-  );
+  const existingPopup = document.getElementById("elitePaymentPopup");
+  if (existingPopup) existingPopup.remove();
 
-  const message =
-    "Hello ELITE CPM GARAGE!\n\nMy order:\n" +
-    order +
-    "\n\nTotal: PKR " + total;
+  const popup = document.createElement("div");
+  popup.id = "elitePaymentPopup";
 
-  window.open(
-    "https://wa.me/923196603839?text=" +
-    encodeURIComponent(message),
-    "_blank"
-  );
+  popup.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:999999;
+    background:rgba(0,0,0,.85);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:15px;
+  `;
+
+  popup.innerHTML = `
+    <div style="
+      width:100%;
+      max-width:380px;
+      max-height:90vh;
+      overflow-y:auto;
+      background:#10101e;
+      border:1px solid #168cff;
+      border-radius:16px;
+      padding:24px;
+      color:#fff;
+      text-align:center;
+      box-shadow:0 0 25px #168cff40;
+      position:relative;
+    ">
+
+      <button id="closePaymentPopup" style="
+        position:absolute;
+        top:10px;
+        right:12px;
+        background:transparent;
+        color:#fff;
+        font-size:24px;
+        padding:3px 9px;
+      ">×</button>
+
+      <h2 style="
+        color:#55b5ff;
+        margin-bottom:18px;
+      ">PAYMENT DETAILS</h2>
+
+      <div style="
+        background:#151527;
+        border:1px solid #263c70;
+        border-radius:10px;
+        padding:15px;
+        text-align:left;
+        line-height:2;
+      ">
+
+        <p><strong>Bank:</strong> Meezan Bank</p>
+
+        <p><strong>Account Title:</strong><br>
+        HALEEMA UZAIR</p>
+
+        <p><strong>IBAN:</strong><br>
+        <span style="color:#55b5ff;word-break:break-all;">
+          00300113016521
+        </span></p>
+
+        <p><strong>Amount:</strong><br>
+        <span style="color:#55b5ff;font-size:20px;">
+          PKR ${total.toLocaleString("en-PK")}
+        </span></p>
+      </div>
+
+      <p style="
+        color:#c5c5d5;
+        font-size:13px;
+        margin:17px 0;
+      ">
+        Pay the amount and send your payment screenshot on WhatsApp.
+      </p>
+
+      <button id="elitePaidButton" style="
+        width:100%;
+        padding:15px;
+        background:#168b48;
+        color:white;
+        border:0;
+        border-radius:9px;
+        font-size:15px;
+        font-weight:bold;
+        cursor:pointer;
+      ">
+        I HAVE PAID
+      </button>
+
+      <p style="
+        color:#a5b2c5;
+        font-size:11px;
+        margin-top:10px;
+      ">
+        Send Screenshot & CPM Account Details
+      </p>
+
+    </div>
+  `;
+
+  document.body.appendChild(popup);
+
+  document.getElementById("closePaymentPopup").onclick = () => {
+    popup.remove();
+  };
+
+  popup.addEventListener("click", event => {
+    if (event.target === popup) {
+      popup.remove();
+    }
+  });
+
+  document.getElementById("elitePaidButton").onclick = () => {
+    const message =
+      "Hello ELITE CPM GARAGE!\n\n" +
+      "I have completed my payment.\n\n" +
+      "MY ORDER:\n" + order +
+      "\n\nTOTAL: PKR " + total +
+      "\n\nI will attach my payment screenshot here.\n" +
+      "My CPM account details are:\n" +
+      "Please guide me with the order.";
+
+    window.open(
+      "https://wa.me/923196603839?text=" +
+      encodeURIComponent(message),
+      "_blank"
+    );
+  };
 }
 
 
