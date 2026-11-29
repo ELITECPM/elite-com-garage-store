@@ -4,35 +4,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080812">
+
   <title>My Cart | ELITE CPM GARAGE</title>
 
+  <link rel="stylesheet" href="style.css?v=20">
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       padding: 22px;
-      background: #080812;
+      min-height: 100vh;
+      background-color: #080812;
+      background-image:
+        linear-gradient(
+          rgba(3, 5, 15, 0.62),
+          rgba(3, 5, 15, 0.72)
+        ),
+        url("./background.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: #f5f8ff;
       font-family: Arial, sans-serif;
     }
 
     .container {
       max-width: 800px;
-      margin: auto;
+      margin: 25px auto;
+      padding: 22px;
+      background: rgba(10, 12, 28, 0.78);
+      border: 1px solid rgba(38, 60, 112, 0.8);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
     }
 
-    h1 { color: #55b5ff; }
+    h1 {
+      color: #55b5ff;
+      text-align: center;
+      text-shadow: 0 0 12px rgba(22, 140, 255, 0.5);
+    }
+
+    h2 {
+      color: #ff70d0;
+      text-align: center;
+      margin-bottom: 25px;
+    }
 
     .cart-item {
-      background: #151527;
+      background: rgba(21, 21, 39, 0.92);
       border: 1px solid #263c70;
       border-radius: 12px;
       padding: 18px;
       margin: 15px 0;
     }
 
-    .cart-item h3 { color: #55b5ff; }
+    .cart-item h3 {
+      color: #55b5ff;
+      overflow-wrap: anywhere;
+    }
+
+    .cart-item p {
+      color: #dce5f5;
+    }
 
     button {
       padding: 12px 18px;
@@ -43,6 +82,12 @@
       cursor: pointer;
       margin: 5px;
       font-weight: bold;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      opacity: 0.85;
+      transform: translateY(-2px);
     }
 
     .remove {
@@ -54,12 +99,44 @@
       font-size: 23px;
       font-weight: bold;
       margin: 25px 0;
+      text-align: center;
+      overflow-wrap: anywhere;
     }
 
     .empty {
       padding: 25px;
-      background: #151527;
+      background: rgba(21, 21, 39, 0.92);
+      border: 1px solid #263c70;
       border-radius: 12px;
+      text-align: center;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 12px;
+        background-attachment: scroll;
+      }
+
+      .container {
+        padding: 15px;
+        margin: 12px auto;
+      }
+
+      button {
+        width: 100%;
+        margin: 5px 0;
+      }
+
+      .actions {
+        display: block;
+      }
     }
   </style>
 </head>
@@ -75,14 +152,19 @@
       Total: PKR <span id="cartTotal">0</span>
     </div>
 
-    <button onclick="checkout()">PROCEED TO CHECKOUT</button>
-    <button onclick="window.close()">CONTINUE SHOPPING</button>
+    <div class="actions">
+      <button onclick="checkout()">PROCEED TO CHECKOUT</button>
+      <button onclick="continueShopping()">CONTINUE SHOPPING</button>
+    </div>
   </div>
 
   <script>
     function getCart() {
       try {
-        const data = JSON.parse(localStorage.getItem("eliteCart") || "[]");
+        const data = JSON.parse(
+          localStorage.getItem("eliteCart") || "[]"
+        );
+
         return Array.isArray(data) ? data : [];
       } catch {
         return [];
@@ -107,13 +189,15 @@
       container.innerHTML = "";
 
       if (!cart.length) {
-        container.innerHTML = '<div class="empty">Your cart is empty.</div>';
+        container.innerHTML =
+          '<div class="empty">Your cart is empty.</div>';
       }
 
       cart.forEach((item, index) => {
-        const quantity = Number(item.quantity) || 1;
-        const price = Number(item.price) || 0;
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        const price = Math.max(0, Number(item.price) || 0);
         const subtotal = quantity * price;
+
         total += subtotal;
 
         const card = document.createElement("div");
@@ -121,24 +205,36 @@
 
         card.innerHTML = `
           <h3>${escapeHTML(item.name)}</h3>
-          <p>Type: ${item.type === "account" ? "CPM Account" : "Car"}</p>
+          <p>Type: ${
+            item.type === "account" ? "CPM Account" : "Car"
+          }</p>
           <p>Quantity: ${quantity}</p>
-          <p>Unit price: PKR ${price}</p>
-          <p>Subtotal: PKR ${subtotal}</p>
-          <button class="remove" onclick="removeItem(${index})">REMOVE</button>
+          <p>Unit price: PKR ${price.toLocaleString("en-PK")}</p>
+          <p>Subtotal: PKR ${subtotal.toLocaleString("en-PK")}</p>
+          <button class="remove" onclick="removeItem(${index})">
+            REMOVE
+          </button>
         `;
 
         container.appendChild(card);
       });
 
-      document.getElementById("cartTotal").textContent = total;
+      document.getElementById("cartTotal").textContent =
+        total.toLocaleString("en-PK");
     }
 
     function removeItem(index) {
       const cart = getCart();
+
       cart.splice(index, 1);
+
       localStorage.setItem("eliteCart", JSON.stringify(cart));
+
       renderCart();
+    }
+
+    function continueShopping() {
+      window.location.href = "index.html";
     }
 
     function checkout() {
@@ -150,23 +246,28 @@
       }
 
       const order = cart.map(item => {
-        const quantity = Number(item.quantity) || 1;
-        const price = Number(item.price) || 0;
-        const type = item.type === "account" ? "CPM Account" : "Car";
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        const price = Math.max(0, Number(item.price) || 0);
+        const type =
+          item.type === "account" ? "CPM Account" : "Car";
 
-        return `${type}: ${item.name} x${quantity} - PKR ${price * quantity}`;
+        return `${type}: ${item.name} x${quantity} - PKR ${
+          price * quantity
+        }`;
       }).join("\n");
 
       const total = cart.reduce(
         (sum, item) =>
-          sum + (Number(item.price) || 0) *
-          (Number(item.quantity) || 1),
+          sum +
+          Math.max(0, Number(item.price) || 0) *
+          Math.max(1, Number(item.quantity) || 1),
         0
       );
 
       const message =
         "Hello ELITE CPM GARAGE!\n\nMy order:\n" +
-        order + "\n\nTotal: PKR " + total;
+        order +
+        "\n\nTotal: PKR " + total;
 
       window.open(
         "https://wa.me/923196603839?text=" +
@@ -176,7 +277,9 @@
     }
 
     window.addEventListener("storage", event => {
-      if (event.key === "eliteCart") renderCart();
+      if (event.key === "eliteCart") {
+        renderCart();
+      }
     });
 
     renderCart();
