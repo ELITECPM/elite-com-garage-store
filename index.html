@@ -10,7 +10,7 @@
 
   <meta name="theme-color" content="#080812">
 
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 
   <style>
     #latestArrivals {
@@ -145,6 +145,136 @@
       border: 2px solid #080812;
     }
 
+    /* CUSTOMER MENU */
+
+    .site-header {
+      position: relative;
+    }
+
+    .customer-menu {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      z-index: 100000;
+    }
+
+    .menu-toggle {
+      width: 48px;
+      height: 45px;
+      border: 1px solid #168cff;
+      border-radius: 9px;
+      background: rgba(16, 16, 30, 0.95);
+      color: #55b5ff;
+      font-size: 27px;
+      cursor: pointer;
+      box-shadow: 0 0 12px #168cff55;
+    }
+
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      top: 53px;
+      right: 0;
+      width: 180px;
+      padding: 8px;
+      background: #10101e;
+      border: 1px solid #263c70;
+      border-radius: 10px;
+      box-shadow: 0 0 18px #168cff55;
+    }
+
+    .menu-dropdown.show {
+      display: block;
+    }
+
+    .menu-dropdown button {
+      width: 100%;
+      padding: 12px;
+      margin: 3px 0;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #f5f8ff;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .menu-dropdown button:hover {
+      background: #168cff;
+    }
+
+    /* FEEDBACK AND COMPLAINT FORM */
+
+    .customer-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100001;
+      background: rgba(0, 0, 0, 0.82);
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+    }
+
+    .customer-modal.show {
+      display: flex;
+    }
+
+    .customer-modal-content {
+      width: 100%;
+      max-width: 420px;
+      padding: 22px;
+      background: #10101e;
+      border: 1px solid #168cff;
+      border-radius: 14px;
+      box-shadow: 0 0 22px #168cff55;
+    }
+
+    .customer-modal-content h2 {
+      color: #55b5ff;
+      margin-top: 0;
+    }
+
+    .customer-modal-content input,
+    .customer-modal-content textarea {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      margin: 12px 0;
+      border: 1px solid #263c70;
+      border-radius: 8px;
+      background: #080812;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .customer-modal-content textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .customer-modal-content .send-button {
+      width: 100%;
+      padding: 13px;
+      background: #168cff;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .customer-modal-content .close-button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      background: #ff35b8;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
     @media(max-width: 600px) {
       #latestArrivals {
         padding: 25px 12px;
@@ -169,6 +299,15 @@
         right: 16px;
         bottom: 18px;
       }
+
+      .customer-menu {
+        top: 12px;
+        right: 12px;
+      }
+
+      .brand {
+        padding-right: 55px;
+      }
     }
   </style>
 </head>
@@ -186,6 +325,68 @@
       </div>
     </div>
   </header>
+
+  <!-- CUSTOMER MENU -->
+  <div class="customer-menu">
+    <button
+      class="menu-toggle"
+      onclick="toggleCustomerMenu()"
+      aria-label="Open customer menu"
+      aria-expanded="false"
+    >☰</button>
+
+    <div class="menu-dropdown" id="customerMenuDropdown">
+      <button onclick="openCustomerForm('Feedback')">
+        💬 Feedback
+      </button>
+
+      <button onclick="openCustomerForm('Complaint')">
+        📩 Complaints
+      </button>
+    </div>
+  </div>
+
+  <!-- CUSTOMER FEEDBACK / COMPLAINT FORM -->
+  <div
+    class="customer-modal"
+    id="customerModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="customerFormTitle"
+  >
+    <div class="customer-modal-content">
+      <h2 id="customerFormTitle">Customer Feedback</h2>
+
+      <form onsubmit="sendCustomerMessage(event)">
+        <input
+          type="text"
+          id="customerName"
+          placeholder="Your Name"
+          maxlength="60"
+          required
+        >
+
+        <textarea
+          id="customerMessage"
+          placeholder="Write your feedback..."
+          maxlength="1500"
+          required
+        ></textarea>
+
+        <button class="send-button" type="submit">
+          SEND ON WHATSAPP
+        </button>
+
+        <button
+          class="close-button"
+          type="button"
+          onclick="closeCustomerForm()"
+        >
+          CANCEL
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- NAVIGATION -->
   <nav>
@@ -307,6 +508,103 @@
 
   <!-- MAIN JAVASCRIPT -->
   <script src="app.js?v=20"></script>
+
+  <!-- CUSTOMER MENU JAVASCRIPT -->
+  <script>
+    let customerMessageType = "Feedback";
+
+    function toggleCustomerMenu() {
+      const dropdown = document.getElementById(
+        "customerMenuDropdown"
+      );
+
+      const toggle = document.querySelector(".menu-toggle");
+
+      dropdown.classList.toggle("show");
+
+      toggle.setAttribute(
+        "aria-expanded",
+        dropdown.classList.contains("show")
+      );
+    }
+
+    function openCustomerForm(type) {
+      customerMessageType = type;
+
+      document.getElementById("customerFormTitle").textContent =
+        type === "Feedback"
+          ? "Customer Feedback"
+          : "Submit a Complaint";
+
+      document.getElementById("customerMessage").placeholder =
+        type === "Feedback"
+          ? "Write your feedback..."
+          : "Describe your complaint...";
+
+      document.getElementById("customerModal")
+        .classList.add("show");
+
+      document.getElementById("customerMenuDropdown")
+        .classList.remove("show");
+
+      document.querySelector(".menu-toggle")
+        .setAttribute("aria-expanded", "false");
+
+      document.getElementById("customerName").focus();
+    }
+
+    function closeCustomerForm() {
+      document.getElementById("customerModal")
+        .classList.remove("show");
+    }
+
+    function sendCustomerMessage(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("customerName")
+        .value.trim();
+
+      const message = document.getElementById("customerMessage")
+        .value.trim();
+
+      if (!name || !message) {
+        alert("Please complete all fields.");
+        return;
+      }
+
+      const whatsappMessage =
+        "ELITE CPM GARAGE - " + customerMessageType +
+        "\n\nCustomer Name: " + name +
+        "\n\nMessage:\n" + message;
+
+      const whatsappURL =
+        "https://wa.me/923196603839?text=" +
+        encodeURIComponent(whatsappMessage);
+
+      window.open(whatsappURL, "_blank");
+
+      closeCustomerForm();
+    }
+
+    document.addEventListener("click", function(event) {
+      const menu = document.querySelector(".customer-menu");
+
+      if (menu && !menu.contains(event.target)) {
+        document.getElementById("customerMenuDropdown")
+          .classList.remove("show");
+
+        document.querySelector(".menu-toggle")
+          .setAttribute("aria-expanded", "false");
+      }
+    });
+
+    document.getElementById("customerModal")
+      .addEventListener("click", function(event) {
+        if (event.target === this) {
+          closeCustomerForm();
+        }
+      });
+  </script>
 
   <!-- LATEST ARRIVALS -->
   <script>
