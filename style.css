@@ -23,17 +23,28 @@ html {
 }
 
 body {
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(
+      rgba(3, 5, 15, 0.62),
+      rgba(3, 5, 15, 0.72)
+    ),
+    url("./background.jpg");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
   color: var(--text);
   font-family: Arial, sans-serif;
   line-height: 1.6;
+  min-height: 100vh;
 }
 
 /* HEADER */
 
 header,
 .site-header {
-  background: #080812;
+  background: rgba(8, 8, 18, 0.90);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 3px 18px #168cff18;
   padding: 14px 5%;
@@ -84,7 +95,7 @@ nav {
   flex-wrap: wrap;
   gap: 28px;
   padding: 17px;
-  background: #10101e;
+  background: rgba(16, 16, 30, 0.90);
   border-bottom: 1px solid var(--border);
 }
 
@@ -180,7 +191,7 @@ section h2 {
   grid-template-columns: repeat(4, 1fr);
   gap: 15px;
   padding: 30px 5%;
-  background: #10101e;
+  background: rgba(16, 16, 30, 0.82);
 }
 
 .stat,
@@ -401,11 +412,12 @@ details p {
 #accountList video {
   display: block;
   width: 100%;
-  height: 160px;
-  max-height: 160px;
+  height: 200px;
+  max-height: 200px;
   object-fit: contain;
-  background: #000;
-  border-radius: 8px;
+  background: #151527;
+  border: 1px solid #168cff;
+  border-radius: 10px;
 }
 
 #accountList img {
@@ -461,7 +473,7 @@ details p {
 /* FOOTER */
 
 footer {
-  background: #10101e;
+  background: rgba(16, 16, 30, 0.90);
   border-top: 1px solid var(--border);
   padding: 28px 15px;
   margin-top: 30px;
@@ -472,6 +484,10 @@ footer {
 /* MOBILE */
 
 @media (max-width: 768px) {
+
+  body {
+    background-attachment: scroll;
+  }
 
   .site-header {
     padding: 10px 14px;
@@ -562,13 +578,4 @@ footer {
   #carList {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-}
-#accountList video {
-  display: block;
-  width: 100%;
-  height: 200px;
-  object-fit: contain;
-  background: #151527;
-  border: 1px solid #168cff;
-  border-radius: 10px;
 }
