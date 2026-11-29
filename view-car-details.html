@@ -1,65 +1,57 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>Car Details | Elite CPM Garage</title>
+
+  <meta name="theme-color" content="#080812">
+
+  <link rel="stylesheet" href="style.css?v=20">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background: #090b12;
-      color: #fff;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-    }
-
-    .container {
-      max-width: 900px;
-      margin: auto;
+    .details-page {
+      max-width: 950px;
+      margin: 25px auto;
+      padding: 15px;
     }
 
     .back {
-      color: #65b5ff;
+      color: #55b5ff;
       display: inline-block;
       margin-bottom: 20px;
       text-decoration: none;
+      font-weight: bold;
     }
 
-    .gallery, .details {
-      background: #151d2b;
+    .gallery,
+    .details {
+      background: rgba(16, 16, 30, 0.91);
+      border: 1px solid #263c70;
       border-radius: 15px;
       padding: 18px;
+      box-shadow: 0 5px 22px #168cff20;
     }
 
     .main-image {
+      display: block;
       width: 100%;
-      height: 350px;
+      height: 380px;
       object-fit: contain;
       border-radius: 10px;
+      background: rgba(8, 8, 18, 0.8);
     }
 
     .controls {
       display: flex;
       justify-content: space-between;
-      margin-top: 10px;
+      margin-top: 12px;
       gap: 10px;
-    }
-
-    button {
-      padding: 12px 18px;
-      border: 0;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: bold;
     }
 
     .thumbs {
@@ -79,20 +71,22 @@
     }
 
     .thumbs img.active {
-      border-color: #65b5ff;
+      border-color: #ff35b8;
     }
 
     .details {
       margin-top: 18px;
     }
 
-    h1 {
+    .details h1 {
+      color: #55b5ff;
       margin-bottom: 12px;
+      text-shadow: 0 0 12px #168cff60;
     }
 
     .description {
       color: #a5b2c5;
-      line-height: 1.6;
+      line-height: 1.7;
       margin: 15px 0;
     }
 
@@ -103,7 +97,7 @@
     }
 
     .new-price {
-      color: #65b5ff;
+      color: #ff70d0;
       font-size: 25px;
       font-weight: bold;
     }
@@ -116,23 +110,33 @@
     }
 
     .cart {
-      background: #2589ff;
+      background: linear-gradient(135deg, #168cff, #ff35b8);
       color: white;
     }
 
     .buy {
       background: #fff;
-      color: #090b12;
+      color: #080812;
     }
 
     .message {
-      color: #65b5ff;
+      color: #55b5ff;
       padding: 25px 0;
+      text-align: center;
     }
 
     @media(max-width: 600px) {
+      .details-page {
+        padding: 8px;
+      }
+
       .main-image {
         height: 250px;
+      }
+
+      .gallery,
+      .details {
+        padding: 12px;
       }
     }
   </style>
@@ -140,293 +144,297 @@
 
 <body>
 
-<div class="container">
+  <main class="details-page">
 
-  <a href="index.html" class="back">← Back to Showroom</a>
+    <a href="index.html" class="back">
+      ← Back to Showroom
+    </a>
 
-  <div id="content" class="message">
-    Loading car details...
-  </div>
-
-</div>
-
-<script>
-const SUPABASE_URL = "https://mokjbshrwitinabzudrt.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_EBjXonUcfYLRLQQNw1bV0A_kPaSJ0KN";
-
-// Initialize Supabase only ONCE
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-let currentCar = null;
-let photos = [];
-let currentPhoto = 0;
-
-
-// ==============================
-// LOAD CAR DETAILS
-// ==============================
-
-async function loadCar() {
-
-  const content = document.getElementById("content");
-
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get("id");
-
-  if (!id) {
-    content.textContent = "No car ID provided. Please return to showroom.";
-    return;
-  }
-
-  try {
-
-    const { data, error } = await db
-      .from("cars")
-      .select("*")
-      .eq("id", id)
-      .eq("is_active", true)
-      .single();
-
-    if (error) {
-      console.error("Supabase error:", error);
-      content.textContent = "Unable to load car details: " + error.message;
-      return;
-    }
-
-    if (!data) {
-      content.textContent = "Car not found.";
-      return;
-    }
-
-    currentCar = data;
-
-    photos = [
-      data.image_url,
-      data.second_image_url
-    ].filter(Boolean);
-
-    currentPhoto = 0;
-
-    renderCar();
-
-  } catch (error) {
-
-    console.error(error);
-    content.textContent = "Something went wrong while loading car details.";
-
-  }
-}
-
-
-// ==============================
-// RENDER CAR
-// ==============================
-
-function renderCar() {
-
-  const car = currentCar;
-
-  const galleryHTML = photos.length
-    ? `
-      <div class="gallery">
-
-        <img
-          id="mainImage"
-          class="main-image"
-          src="${escapeHTML(photos[0])}"
-          alt="Car photo"
-        >
-
-        <div class="controls">
-          <button onclick="changePhoto(-1)">❮ Previous</button>
-          <button onclick="changePhoto(1)">Next ❯</button>
-        </div>
-
-        <div class="thumbs">
-          ${photos.map((photo, index) => `
-            <img
-              src="${escapeHTML(photo)}"
-              class="${index === 0 ? "active" : ""}"
-              onclick="selectPhoto(${index})"
-              alt="Car thumbnail"
-            >
-          `).join("")}
-        </div>
-
-      </div>
-    `
-    : `<div class="gallery">No car images available.</div>`;
-
-  document.getElementById("content").innerHTML = `
-
-    ${galleryHTML}
-
-    <div class="details">
-
-      <h1>${escapeHTML(car.name || "Unnamed Car")}</h1>
-
-      <p class="description">
-        ${escapeHTML(car.description || "No description available.")}
-      </p>
-
-      <div>
-
-        ${car.original_price
-          ? `<span class="old-price">PKR ${Number(car.original_price).toLocaleString()}</span>`
-          : ""
-        }
-
-        <span class="new-price">
-          PKR ${Number(car.price || 0).toLocaleString()}
-        </span>
-
-      </div>
-
-      <div class="actions">
-
-        <button class="cart" onclick="addCarToCart()">
-          ADD TO CART
-        </button>
-
-        <button class="buy" onclick="buyNow()">
-          BUY NOW
-        </button>
-
-      </div>
-
+    <div id="content" class="message">
+      Loading car details...
     </div>
 
-  `;
-}
+  </main>
 
+  <script>
+    const SUPABASE_URL = "https://mokjbshrwitinabzudrt.supabase.co";
 
-// ==============================
-// HTML SECURITY
-// ==============================
+    const SUPABASE_KEY = "sb_publishable_EBjXonUcfYLRLQQNw1bV0A_kPaSJ0KN";
 
-function escapeHTML(value) {
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+    let currentCar = null;
+    let photos = [];
+    let currentPhoto = 0;
 
-}
+    // LOAD CAR DETAILS
 
+    async function loadCar() {
 
-// ==============================
-// IMAGE SLIDER
-// ==============================
+      const content = document.getElementById("content");
 
-function changePhoto(direction) {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
 
-  if (photos.length <= 1) return;
+      if (!id) {
+        content.textContent =
+          "No car ID provided. Please return to showroom.";
+        return;
+      }
 
-  currentPhoto =
-    (currentPhoto + direction + photos.length) % photos.length;
+      try {
 
-  selectPhoto(currentPhoto);
+        const { data, error } = await db
+          .from("cars")
+          .select("*")
+          .eq("id", id)
+          .eq("is_active", true)
+          .single();
 
-}
+        if (error) {
+          console.error("Supabase error:", error);
+          content.textContent =
+            "Unable to load car details: " + error.message;
+          return;
+        }
 
+        if (!data) {
+          content.textContent = "Car not found.";
+          return;
+        }
 
-function selectPhoto(index) {
+        currentCar = data;
 
-  currentPhoto = index;
+        photos = [
+          data.image_url,
+          data.second_image_url
+        ].filter(Boolean);
 
-  document.getElementById("mainImage").src = photos[index];
+        currentPhoto = 0;
 
-  document.querySelectorAll(".thumbs img").forEach((img, i) => {
+        renderCar();
 
-    img.classList.toggle("active", i === index);
+      } catch (error) {
 
-  });
+        console.error(error);
 
-}
+        content.textContent =
+          "Something went wrong while loading car details.";
 
+      }
+    }
 
-// ==============================
-// ADD TO CART
-// ==============================
+    // RENDER CAR
 
-function addCarToCart() {
+    function renderCar() {
 
-  if (!currentCar) return;
+      const car = currentCar;
 
-  const cart = JSON.parse(
-    localStorage.getItem("eliteCart") || "[]"
-  );
+      const galleryHTML = photos.length
+        ? `
+          <div class="gallery">
 
-  const existing = cart.find(
-    item => String(item.id) === String(currentCar.id)
-  );
+            <img
+              id="mainImage"
+              class="main-image"
+              src="${escapeHTML(photos[0])}"
+              alt="Car photo"
+            >
 
-  if (existing) {
+            <div class="controls">
+              <button onclick="changePhoto(-1)">
+                ❮ Previous
+              </button>
 
-    existing.quantity = (existing.quantity || 1) + 1;
+              <button onclick="changePhoto(1)">
+                Next ❯
+              </button>
+            </div>
 
-  } else {
+            <div class="thumbs">
+              ${photos.map((photo, index) => `
+                <img
+                  src="${escapeHTML(photo)}"
+                  class="${index === 0 ? "active" : ""}"
+                  onclick="selectPhoto(${index})"
+                  alt="Car thumbnail"
+                >
+              `).join("")}
+            </div>
 
-    cart.push({
+          </div>
+        `
+        : `
+          <div class="gallery">
+            No car images available.
+          </div>
+        `;
 
-      id: currentCar.id,
-      name: currentCar.name,
-      price: currentCar.price,
-      image_url: currentCar.image_url,
-      quantity: 1
+      document.getElementById("content").innerHTML = `
 
-    });
+        ${galleryHTML}
 
-  }
+        <div class="details">
 
-  localStorage.setItem(
-    "eliteCart",
-    JSON.stringify(cart)
-  );
+          <h1>${escapeHTML(car.name || "Unnamed Car")}</h1>
 
-  alert("Car added to cart!");
+          <p class="description">
+            ${escapeHTML(car.description || "No description available.")}
+          </p>
 
-}
+          <div>
 
+            ${car.original_price
+              ? `<span class="old-price">
+                  PKR ${Number(car.original_price).toLocaleString()}
+                </span>`
+              : ""
+            }
 
-// ==============================
-// BUY NOW - WHATSAPP
-// ==============================
+            <span class="new-price">
+              PKR ${Number(car.price || 0).toLocaleString()}
+            </span>
 
-function buyNow() {
+          </div>
 
-  if (!currentCar) return;
+          <div class="actions">
 
-  const phone = "923196603839";
+            <button class="cart" onclick="addCarToCart()">
+              ADD TO CART
+            </button>
 
-  const message = `Hello! I want to buy:
+            <button class="buy" onclick="buyNow()">
+              BUY NOW
+            </button>
+
+          </div>
+
+        </div>
+
+      `;
+    }
+
+    // HTML SECURITY
+
+    function escapeHTML(value) {
+
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
+
+    }
+
+    // IMAGE SLIDER
+
+    function changePhoto(direction) {
+
+      if (photos.length <= 1) return;
+
+      currentPhoto =
+        (currentPhoto + direction + photos.length) % photos.length;
+
+      selectPhoto(currentPhoto);
+
+    }
+
+    function selectPhoto(index) {
+
+      currentPhoto = index;
+
+      document.getElementById("mainImage").src = photos[index];
+
+      document.querySelectorAll(".thumbs img").forEach((img, i) => {
+
+        img.classList.toggle("active", i === index);
+
+      });
+
+    }
+
+    // ADD TO CART
+
+    function addCarToCart() {
+
+      if (!currentCar) return;
+
+      let cart = [];
+
+      try {
+        cart = JSON.parse(
+          localStorage.getItem("eliteCart") || "[]"
+        );
+
+        if (!Array.isArray(cart)) cart = [];
+
+      } catch (error) {
+        cart = [];
+      }
+
+      const existing = cart.find(
+        item =>
+          String(item.id) === String(currentCar.id) &&
+          item.type !== "account"
+      );
+
+      if (existing) {
+
+        existing.quantity = (existing.quantity || 1) + 1;
+
+      } else {
+
+        cart.push({
+          id: currentCar.id,
+          name: currentCar.name,
+          price: currentCar.price,
+          image_url: currentCar.image_url,
+          quantity: 1,
+          type: "car"
+        });
+
+      }
+
+      localStorage.setItem(
+        "eliteCart",
+        JSON.stringify(cart)
+      );
+
+      alert("Car added to cart!");
+
+    }
+
+    // BUY NOW - WHATSAPP
+
+    function buyNow() {
+
+      if (!currentCar) return;
+
+      const phone = "923196603839";
+
+      const message = `Hello! I want to buy:
 
 ${currentCar.name}
 
 Price: PKR ${currentCar.price}`;
 
-  window.open(
-    `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
-    "_blank"
-  );
+      window.open(
+        `https://wa.me/${phone}?text=${encodeURIComponent(message)}`,
+        "_blank"
+      );
 
-}
+    }
 
+    // START
 
-// ==============================
-// START
-// ==============================
+    loadCar();
 
-loadCar();
-
-</script>
+  </script>
 
 </body>
 </html>
