@@ -1,4 +1,3 @@
-
 // =====================================
 // SUPABASE CONFIGURATION
 // =====================================
@@ -25,7 +24,7 @@ async function loadCars() {
   try {
     const { data, error } = await supabaseClient
       .from("cars")
-      .select("*")
+      .select("id, name, original_price, price, description, category, image_url, created_at")
       .eq("is_active", true)
       .order("created_at", { ascending: false })
       .order("id", { ascending: false });
@@ -219,7 +218,7 @@ function searchAccounts() {
       video.className = "account-video";
       video.controls = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.preload = "none";
       video.muted = true;
       video.src = account.video_url;
       card.appendChild(video);
